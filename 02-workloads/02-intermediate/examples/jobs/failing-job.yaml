@@ -1,0 +1,32 @@
+# Broken on purpose (lesson 02-4): every attempt fails, so the Job gives up after its backoff limit.
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: failing-import
+spec:
+  backoffLimit: 2
+  template:
+    spec:
+      restartPolicy: Never
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        runAsGroup: 10001
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: import
+          image: alpine:3.25
+          command: ["sh", "-c", "echo Importing...; echo ERROR: source file not found; exit 1"]
+          resources:
+            requests:
+              cpu: 10m
+              memory: 16Mi
+            limits:
+              cpu: 50m
+              memory: 32Mi
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]

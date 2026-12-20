@@ -1,0 +1,36 @@
+# A Job that exports the catalog in three parts, two at a time (lesson 02-4).
+# Apply it with:  kubectl apply -f 02-workloads/02-intermediate/examples/jobs/catalog-export.yaml
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: catalog-export
+spec:
+  completions: 3      # Succeed three times in total
+  parallelism: 2      # Run at most two Pods at once
+  backoffLimit: 2     # Give up after two failed retries
+  ttlSecondsAfterFinished: 600   # Delete the Job and its Pods 10 minutes after it finishes
+  template:
+    spec:
+      restartPolicy: Never
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        runAsGroup: 10001
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: export
+          image: alpine:3.25
+          command: ["sh", "-c", "echo Exporting part on $(hostname)...; sleep 5; echo Done."]
+          resources:
+            requests:
+              cpu: 10m
+              memory: 16Mi
+            limits:
+              cpu: 50m
+              memory: 32Mi
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
