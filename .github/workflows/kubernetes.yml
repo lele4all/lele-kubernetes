@@ -1,0 +1,121 @@
+name: kubernetes
+
+# Checks every Kubernetes manifest and every Kind cluster configuration (ADR-0005).
+# The server-side dry run of lesson examples, the Helm chart checks, and the guided project's
+# end-to-end job are added with the first lessons, the first chart, and the guided project.
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "**/*.yaml"
+      - "**/*.yml"
+      - ".trivyignore"
+      - ".github/workflows/kubernetes.yml"
+  pull_request:
+    paths:
+      - "**/*.yaml"
+      - "**/*.yml"
+      - ".trivyignore"
+      - ".github/workflows/kubernetes.yml"
+  schedule:
+    - cron: "0 7 * * 1" # Weekly: Mondays 07:00 UTC, catches new findings and changed images
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  KUBERNETES_VERSION: "1.37.0"
+  KUBECTL_VERSION: "1.37.4"
+  KUBECTL_SHA256: dbb78632a3ce9f64c5dbe98bf4200d3063ef67f806745cdf95caf0e1497f4ca8
+  KIND_VERSION: "0.33.0"
+  KIND_SHA256: aee6151561422756b764a4ae28e7f44cda5af5a9eead3cc9985112b1de8d8e0d
+  KUBECONFORM_VERSION: "0.8.0"
+  KUBECONFORM_SHA256: 9bc2bffbf71f261128533edaf912153948b7ff238f9a531ae6d34466ec287883
+  TRIVY_VERSION: "0.77.0"
+  TRIVY_SHA256: c9504e6ff8184b91e8e7266c84ad8538f76347f1e5488e07cb083855883cd9a6
+
+jobs:
+  manifests:
+    name: Validate manifests (kubeconform)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: List Kubernetes manifests
+        id: list
+        run: |
+          # Every YAML file except CI configuration and Kind cluster definitions.
+          git ls-files '*.yaml' '*.yml' | grep -v -E '^(\.github/|kind/)' > manifests.txt || true
+          echo "count=$(wc -l < manifests.txt)" >> "$GITHUB_OUTPUT"
+          cat manifests.txt
+      - name: Install kubeconform
+        if: steps.list.outputs.count != '0'
+        run: |
+          curl -sSfLO "https://github.com/yannh/kubeconform/releases/download/v${KUBECONFORM_VERSION}/kubeconform-linux-amd64.tar.gz"
+          echo "${KUBECONFORM_SHA256}  kubeconform-linux-amd64.tar.gz" | sha256sum --check
+          tar -xzf kubeconform-linux-amd64.tar.gz kubeconform
+          sudo mv kubeconform /usr/local/bin/
+      - name: Validate against the Kubernetes ${{ env.KUBERNETES_VERSION }} schemas
+        if: steps.list.outputs.count != '0'
+        run: xargs kubeconform -strict -summary -kubernetes-version "${KUBERNETES_VERSION}" < manifests.txt
+      - name: No manifests yet
+        if: steps.list.outputs.count == '0'
+        run: echo "No Kubernetes manifests found."
+
+  misconfigurations:
+    name: Scan manifests (Trivy)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Count Kubernetes manifests
+        id: list
+        run: |
+          count=$(git ls-files '*.yaml' '*.yml' | grep -v -c -E '^(\.github/|kind/)' || true)
+          echo "count=${count}" >> "$GITHUB_OUTPUT"
+      - name: Install Trivy
+        if: steps.list.outputs.count != '0'
+        run: |
+          curl -sSfLO "https://github.com/aquasecurity/trivy/releases/download/v${TRIVY_VERSION}/trivy_${TRIVY_VERSION}_Linux-64bit.tar.gz"
+          echo "${TRIVY_SHA256}  trivy_${TRIVY_VERSION}_Linux-64bit.tar.gz" | sha256sum --check
+          tar -xzf "trivy_${TRIVY_VERSION}_Linux-64bit.tar.gz" trivy
+          sudo mv trivy /usr/local/bin/
+      - name: Fail on CRITICAL or HIGH misconfigurations
+        if: steps.list.outputs.count != '0'
+        # Deliberately insecure lesson examples are listed, with a reason, in .trivyignore.
+        run: trivy config --skip-dirs .github --skip-dirs kind --severity CRITICAL,HIGH --exit-code 1 .
+      - name: No manifests yet
+        if: steps.list.outputs.count == '0'
+        run: echo "No Kubernetes manifests found."
+
+  kind-clusters:
+    name: Create every Kind cluster
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        config: [kind/single-node.yaml, kind/multi-node.yaml]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Install Kind and kubectl
+        run: |
+          curl -sSfLo kind "https://github.com/kubernetes-sigs/kind/releases/download/v${KIND_VERSION}/kind-linux-amd64"
+          echo "${KIND_SHA256}  kind" | sha256sum --check
+          curl -sSfLO "https://dl.k8s.io/release/v${KUBECTL_VERSION}/bin/linux/amd64/kubectl"
+          echo "${KUBECTL_SHA256}  kubectl" | sha256sum --check
+          chmod +x kind kubectl
+          sudo mv kind kubectl /usr/local/bin/
+      - name: Create the cluster
+        run: kind create cluster --config "${{ matrix.config }}" --wait 120s
+      - name: Check the nodes
+        run: |
+          kubectl wait --for=condition=Ready nodes --all --timeout=120s
+          kubectl get nodes -o wide
+          kubectl version
+      - name: Delete the cluster
+        if: always()
+        run: kind delete clusters --all

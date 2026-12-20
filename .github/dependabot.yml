@@ -1,0 +1,10 @@
+version: 2
+updates:
+  # Kind node images, kubectl, kubeconform, and Trivy are pinned in files Dependabot cannot read.
+  # They are reviewed quarterly (ADR-0005).
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    commit-message:
+      prefix: ci
