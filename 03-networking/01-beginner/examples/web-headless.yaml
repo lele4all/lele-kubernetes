@@ -1,0 +1,16 @@
+# A headless Service: no virtual IP, DNS returns the Pod IPs instead (lesson 01-2).
+# Apply it with:  kubectl apply -f 03-networking/01-beginner/examples/web-headless.yaml
+apiVersion: v1
+kind: Service
+metadata:
+  name: web-headless
+  labels:
+    app: web
+spec:
+  clusterIP: None
+  selector:
+    app: web
+  ports:
+    - name: http
+      port: 80
+      targetPort: http
