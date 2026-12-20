@@ -1,0 +1,10 @@
+# Single-node Kind cluster used by most lessons (ADR-0003).
+# Create it with:  kind create cluster --config kind/single-node.yaml
+# Delete it with:  kind delete cluster --name lele
+kind: Cluster
+apiVersion: kind.x-k8s.io/v1alpha4
+name: lele
+nodes:
+  - role: control-plane
+    # Kubernetes 1.37, pinned by digest (ADR-0005). Update every Kind config together.
+    image: kindest/node:v1.37.0@sha256:a1ed56cfb0e7b93589bdf97c8cd566405a265939e3620fc4f5de89adff580ae5
