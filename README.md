@@ -1,7 +1,7 @@
 # lele-kubernetes
 
 <p align="center">
-  <img src="docs/assets/lele-kubernetes-logo.png" alt="lele-kubernetes logo: an open book drawn as a network of nodes above a ship's wheel, with the text kubernetes, Let's Learn Kubernetes!" width="280">
+  <img src="docs/assets/lele-kubernetes-logo.png" alt="lele-kubernetes logo: an open book drawn as a network of nodes above a ship's wheel, with the text lele-kubernetes, Let's Learn Kubernetes!" width="320">
 </p>
 
 **lele-kubernetes = Let's Learn Kubernetes.**
