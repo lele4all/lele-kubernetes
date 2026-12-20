@@ -1,5 +1,9 @@
 # lele-kubernetes
 
+<p align="center">
+  <img src="docs/assets/lele-kubernetes-logo.png" alt="lele-kubernetes logo: an open book drawn as a network of nodes above a ship's wheel, with the text kubernetes, Let's Learn Kubernetes!" width="280">
+</p>
+
 **lele-kubernetes = Let's Learn Kubernetes.**
 
 lele-kubernetes helps students and technology professionals learn Kubernetes through practice and walk into technical
