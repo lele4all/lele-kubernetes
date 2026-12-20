@@ -55,6 +55,7 @@ jobs:
           cat manifests.txt
       - name: Install kubeconform
         if: steps.list.outputs.count != '0'
+        working-directory: ${{ runner.temp }}
         run: |
           curl -sSfLO "https://github.com/yannh/kubeconform/releases/download/v${KUBECONFORM_VERSION}/kubeconform-linux-amd64.tar.gz"
           echo "${KUBECONFORM_SHA256}  kubeconform-linux-amd64.tar.gz" | sha256sum --check
@@ -79,6 +80,7 @@ jobs:
           echo "count=${count}" >> "$GITHUB_OUTPUT"
       - name: Install Trivy
         if: steps.list.outputs.count != '0'
+        working-directory: ${{ runner.temp }}
         run: |
           curl -sSfLO "https://github.com/aquasecurity/trivy/releases/download/v${TRIVY_VERSION}/trivy_${TRIVY_VERSION}_Linux-64bit.tar.gz"
           echo "${TRIVY_SHA256}  trivy_${TRIVY_VERSION}_Linux-64bit.tar.gz" | sha256sum --check
@@ -102,6 +104,8 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Install Kind and kubectl
+        # Download outside the checkout: the repository already has a kind/ folder.
+        working-directory: ${{ runner.temp }}
         run: |
           curl -sSfLo kind "https://github.com/kubernetes-sigs/kind/releases/download/v${KIND_VERSION}/kind-linux-amd64"
           echo "${KIND_SHA256}  kind" | sha256sum --check
