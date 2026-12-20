@@ -32,6 +32,7 @@ jobs:
           sudo install minikube-linux-amd64 /usr/local/bin/minikube
           minikube version
           minikube start --driver=docker --kubernetes-version=v1.37.0 --memory=4096 --cpus=2 2>&1
+          kubectl wait --for=condition=Ready nodes --all --timeout=120s
           kubectl config current-context
           kubectl get nodes
           minikube status

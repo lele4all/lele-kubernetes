@@ -23,6 +23,7 @@ run 'sudo install -o root -g root -m 0755 kind /usr/local/bin/kind'
 run 'kind version'
 cd "$GITHUB_WORKSPACE" || exit 1
 run 'kind create cluster --config kind/single-node.yaml'
+run 'kubectl wait --for=condition=Ready nodes --all --timeout=120s'
 run 'kubectl cluster-info'
 run 'kubectl get nodes'
 run 'docker ps --format "table {{.Names}}\t{{.Image}}\t{{.Status}}"'
@@ -49,6 +50,7 @@ YAML
 run 'kubectl apply --dry-run=server -f /tmp/number.yaml'
 run 'kind delete cluster --name lele'
 run 'kind create cluster --config kind/single-node.yaml'
+run 'kubectl wait --for=condition=Ready nodes --all --timeout=120s'
 
 section "01-1 what is kubernetes"
 run 'kubectl get nodes -o wide'
@@ -62,7 +64,8 @@ run 'kubectl run web --image=nginxinc/nginx-unprivileged:1.30-alpine --port=8080
 run 'kubectl get pods'
 run 'kubectl wait --for=condition=Ready pod/web --timeout=120s'
 run 'kubectl get pods'
-run '(kubectl port-forward pod/web 8080:8080 > /tmp/pf.log 2>&1 &) ; sleep 3; curl -sI http://localhost:8080 | head -n 3; cat /tmp/pf.log; pkill -f "port-forward pod/web"'
+run '(kubectl port-forward pod/web 8080:8080 > /tmp/pf.log 2>&1 &) ; sleep 3; curl -sI http://127.0.0.1:8080 | head -n 3; cat /tmp/pf.log; pkill -f "port-forward pod/web"'
+run '(kubectl port-forward pod/web 8080:8080 > /tmp/pf2.log 2>&1 &) ; sleep 3; curl -s http://localhost:8080 | head -n 4; cat /tmp/pf2.log; pkill -f "port-forward pod/web"'
 run 'kubectl delete pod web'
 run 'kubectl get pods'
 run "kubectl apply -f $B/01-beginner/examples/pod-web.yaml"
@@ -94,6 +97,7 @@ run "kubectl apply -f $B/01-beginner/examples/namespaces.yaml"
 run 'kubectl get namespaces --show-labels'
 run "kubectl apply -f $B/01-beginner/examples/pod-web.yaml -n shop-dev"
 run "kubectl apply -f $B/01-beginner/examples/pod-web.yaml -n shop-test"
+kubectl wait --for=condition=Ready pod/web -n shop-dev --timeout=120s >/dev/null; kubectl wait --for=condition=Ready pod/web -n shop-test --timeout=120s >/dev/null
 run 'kubectl get pods'
 run 'kubectl get pods -n shop-dev'
 run 'kubectl get pods --all-namespaces | grep -E "NAMESPACE|shop-"'
@@ -162,6 +166,7 @@ run "kubectl delete -f $F --ignore-not-found"
 
 section "02-3 contexts"
 run 'kind create cluster --config kind/single-node.yaml --name lele-2'
+run 'kubectl wait --for=condition=Ready nodes --all --timeout=120s --context kind-lele-2'
 run 'kind get clusters'
 run 'kubectl config get-contexts'
 run 'kubectl config current-context'
@@ -182,12 +187,14 @@ run "kubectl apply -f $D/"
 run 'sleep 45; kubectl get pods'
 run 'kubectl describe pod web-typo | sed -n "/^Events:/,\$p"'
 run 'kubectl describe pod crash | sed -n "/State:/,/Restart Count:/p"'
-run 'kubectl logs crash'
+run "kubectl wait --for=jsonpath='{.status.containerStatuses[0].state.waiting.reason}'=CrashLoopBackOff pod/crash --timeout=120s"
+run 'kubectl get pod crash'
 run 'kubectl logs crash --previous'
+run 'kubectl logs crash'
 run 'kubectl describe pod too-big | sed -n "/^Events:/,\$p"'
 run "kubectl get pod crash -o jsonpath='{.status.containerStatuses[0].lastState.terminated.exitCode}{\"\\n\"}'"
 run 'kubectl get events --field-selector involvedObject.name=web-typo'
-run 'kubectl describe node lele-control-plane | sed -n "/Allocatable:/,/System Info/p"'
+run 'kubectl describe node lele-control-plane | sed -n -e "/^Allocatable:/,/^System Info/p" -e "/^Allocated resources:/,/^Events:/p"'
 run 'kubectl get pods -w --request-timeout=20s 2>&1 | head -n 8'
 run "kubectl delete -f $D/"
 
@@ -200,14 +207,14 @@ run "kubectl get pod status-page -o jsonpath='{.spec.containers[*].name}{\"\\n\"
 run 'kubectl logs status-page'
 run 'kubectl logs status-page -c nginx | tail -n 3'
 run 'kubectl exec status-page -c writer -- cat /html/index.html'
-run 'kubectl exec status-page -c nginx -- wget -qO- http://localhost:8080'
-run 'kubectl exec status-page -c writer -- wget -qO- http://localhost:8080'
+run 'kubectl exec status-page -c nginx -- wget -qO- http://127.0.0.1:8080'
+run 'kubectl exec status-page -c writer -- wget -qO- http://127.0.0.1:8080'
 run "kubectl apply -f $M/init-container.yaml"
 run 'kubectl get pod welcome'
 run 'kubectl wait --for=condition=Ready pod/welcome --timeout=120s'
 run 'kubectl get pod welcome'
 run 'kubectl logs welcome -c prepare'
-run 'kubectl exec welcome -- wget -qO- http://localhost:8080'
+run 'kubectl exec welcome -- wget -qO- http://127.0.0.1:8080'
 run 'kubectl describe pod welcome | sed -n "/^Init Containers:/,/^Containers:/p" | head -n 20'
 run "kubectl delete -f $M/"
 
@@ -220,7 +227,8 @@ run 'kubectl delete pods -l env=dev'
 run 'kubectl get pods --show-labels'
 run "kubectl delete -f $B/02-intermediate/examples/labels/pods.yaml --ignore-not-found"
 run 'kubectl run sleeper --image=alpine:3.25 --command -- sh -c "echo starting; sleep 3; exit 3"'
-run 'sleep 30; kubectl get pod sleeper'
+run "kubectl wait --for=jsonpath='{.status.containerStatuses[0].state.waiting.reason}'=CrashLoopBackOff pod/sleeper --timeout=120s"
+run 'kubectl get pod sleeper'
 run "kubectl get pod sleeper -o jsonpath='{.status.containerStatuses[0].lastState.terminated.exitCode}{\"\\n\"}'"
 run 'kubectl logs sleeper --previous'
 run 'kubectl delete pod sleeper'
@@ -233,6 +241,16 @@ run 'kubectl describe pod shop-web | sed -n "/^Events:/,\$p"'
 run 'kubectl describe pod catalog-import | sed -n "/State:/,/Restart Count:/p"'
 run 'kubectl describe pod nightly-report | sed -n "/^Events:/,\$p"'
 run "kubectl delete -f $C/"
+
+section "debug apply configured"
+run "kubectl apply -f $B/01-beginner/examples/pod-web.yaml"
+run "kubectl wait --for=condition=Ready pod/web --timeout=120s"
+run "kubectl apply -f $B/01-beginner/examples/pod-web.yaml -v=8 2>&1 | grep -i -E 'PATCH|Request Body|Response Status' | cut -c1-600"
+run "kubectl apply -f $B/01-beginner/examples/pod-web.yaml"
+run "kubectl apply -f $B/01-beginner/examples/namespaces.yaml"
+run "kubectl apply -f $B/01-beginner/examples/namespaces.yaml"
+run "kubectl apply --server-side -f $B/01-beginner/examples/pod-web.yaml --force-conflicts"
+run "kubectl delete -f $B/01-beginner/examples/pod-web.yaml -f $B/01-beginner/examples/namespaces.yaml"
 
 section "versions"
 run 'kubectl version'
