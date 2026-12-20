@@ -1,0 +1,28 @@
+# Broken on purpose (lesson 02-3): loads 48 MB into memory with a 32 MiB limit, so it is OOM-killed.
+apiVersion: v1
+kind: Pod
+metadata:
+  name: memory-hog
+spec:
+  securityContext:
+    runAsNonRoot: true
+    runAsUser: 10001
+    runAsGroup: 10001
+    seccompProfile:
+      type: RuntimeDefault
+  containers:
+    - name: app
+      image: alpine:3.25
+      command: ["sh", "-c", "echo Loading 48 MB...; head -c 48m /dev/zero | tail > /dev/null && echo Loaded. && sleep 3600"]
+      resources:
+        requests:
+          cpu: 10m
+          memory: 16Mi
+        limits:
+          cpu: 50m
+          memory: 32Mi
+      securityContext:
+        allowPrivilegeEscalation: false
+        readOnlyRootFilesystem: true
+        capabilities:
+          drop: ["ALL"]

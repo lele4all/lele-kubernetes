@@ -1,0 +1,70 @@
+# A Deployment with startup, readiness, and liveness probes (lesson 02-2).
+# Apply it with:  kubectl apply -f 02-workloads/02-intermediate/examples/probes/catalog-web.yaml
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: catalog-web
+  labels:
+    app: catalog-web
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: catalog-web
+  template:
+    metadata:
+      labels:
+        app: catalog-web
+    spec:
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 101
+        runAsGroup: 101
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: nginx
+          image: nginxinc/nginx-unprivileged:1.30-alpine
+          # Create the readiness switch, then start nginx as the image normally does.
+          command: ["/bin/sh", "-c", "touch /tmp/ready; exec /docker-entrypoint.sh nginx -g 'daemon off;'"]
+          ports:
+            - containerPort: 8080
+          # Startup: give the container up to 30 x 2 s to answer once; other probes wait for it.
+          startupProbe:
+            httpGet:
+              path: /
+              port: 8080
+            periodSeconds: 2
+            failureThreshold: 30
+          # Readiness: ready only while /tmp/ready exists, a switch you can flip in lesson 02-2.
+          readinessProbe:
+            exec:
+              command: ["cat", "/tmp/ready"]
+            periodSeconds: 5
+            failureThreshold: 1
+          # Liveness: fail 3 times in a row and the container is restarted.
+          livenessProbe:
+            httpGet:
+              path: /
+              port: 8080
+            periodSeconds: 10
+            timeoutSeconds: 1
+            failureThreshold: 3
+          resources:
+            requests:
+              cpu: 50m
+              memory: 32Mi
+            limits:
+              cpu: 200m
+              memory: 64Mi
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
+          volumeMounts:
+            - name: tmp
+              mountPath: /tmp
+      volumes:
+        - name: tmp
+          emptyDir: {}

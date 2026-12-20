@@ -1,0 +1,53 @@
+# Broken on purpose (lesson 02-2): a liveness probe on a path that does not exist.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: broken-liveness
+  labels:
+    app: broken-liveness
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: broken-liveness
+  template:
+    metadata:
+      labels:
+        app: broken-liveness
+    spec:
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 101
+        runAsGroup: 101
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: nginx
+          image: nginxinc/nginx-unprivileged:1.30-alpine
+          ports:
+            - containerPort: 8080
+          # Broken on purpose: this image has no /healthz page, so every check gets 404.
+          livenessProbe:
+            httpGet:
+              path: /healthz
+              port: 8080
+            periodSeconds: 5
+            failureThreshold: 2
+          resources:
+            requests:
+              cpu: 50m
+              memory: 32Mi
+            limits:
+              cpu: 200m
+              memory: 64Mi
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
+          volumeMounts:
+            - name: tmp
+              mountPath: /tmp
+      volumes:
+        - name: tmp
+          emptyDir: {}
