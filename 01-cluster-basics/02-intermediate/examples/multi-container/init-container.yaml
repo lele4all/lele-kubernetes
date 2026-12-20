@@ -1,0 +1,71 @@
+# An init container (lesson 02-5): it must finish before nginx starts.
+# Here it waits until the cluster DNS answers, then writes the page nginx serves.
+apiVersion: v1
+kind: Pod
+metadata:
+  name: welcome
+  labels:
+    app: welcome
+spec:
+  securityContext:
+    runAsNonRoot: true
+    runAsUser: 101
+    runAsGroup: 101
+    seccompProfile:
+      type: RuntimeDefault
+  initContainers:
+    - name: prepare
+      image: alpine:3.25
+      command:
+        - sh
+        - -c
+        - |
+          until nslookup kubernetes.default.svc.cluster.local > /dev/null 2>&1; do
+            echo "Waiting for the cluster DNS..."
+            sleep 2
+          done
+          echo "<h1>Welcome to the LeLe Shop</h1>" > /html/index.html
+          echo "Page ready."
+      resources:
+        requests:
+          cpu: 10m
+          memory: 16Mi
+        limits:
+          cpu: 50m
+          memory: 32Mi
+      securityContext:
+        allowPrivilegeEscalation: false
+        readOnlyRootFilesystem: true
+        capabilities:
+          drop: ["ALL"]
+      volumeMounts:
+        - name: html
+          mountPath: /html
+  containers:
+    - name: nginx
+      image: nginxinc/nginx-unprivileged:1.30-alpine
+      ports:
+        - containerPort: 8080
+      resources:
+        requests:
+          cpu: 50m
+          memory: 32Mi
+        limits:
+          cpu: 200m
+          memory: 64Mi
+      securityContext:
+        allowPrivilegeEscalation: false
+        readOnlyRootFilesystem: true
+        capabilities:
+          drop: ["ALL"]
+      volumeMounts:
+        - name: html
+          mountPath: /usr/share/nginx/html
+          readOnly: true
+        - name: tmp
+          mountPath: /tmp
+  volumes:
+    - name: html
+      emptyDir: {}
+    - name: tmp
+      emptyDir: {}

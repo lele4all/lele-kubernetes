@@ -1,0 +1,29 @@
+# Challenge: one of three broken Pods. Do not read the fix in a lesson: find it with kubectl.
+apiVersion: v1
+kind: Pod
+metadata:
+  name: shop-web
+  labels:
+    app: shop-web
+spec:
+  securityContext:
+    runAsNonRoot: true
+    seccompProfile:
+      type: RuntimeDefault
+  containers:
+    - name: nginx
+      image: nginx:1.30-alpine
+      ports:
+        - containerPort: 80
+      resources:
+        requests:
+          cpu: 50m
+          memory: 32Mi
+        limits:
+          cpu: 200m
+          memory: 64Mi
+      securityContext:
+        allowPrivilegeEscalation: false
+        readOnlyRootFilesystem: true
+        capabilities:
+          drop: ["ALL"]

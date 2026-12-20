@@ -1,0 +1,30 @@
+# Broken on purpose (lesson 02-4): the command exits with code 1, so the Pod ends in CrashLoopBackOff.
+apiVersion: v1
+kind: Pod
+metadata:
+  name: crash
+  labels:
+    app: crash
+spec:
+  securityContext:
+    runAsNonRoot: true
+    runAsUser: 10001
+    runAsGroup: 10001
+    seccompProfile:
+      type: RuntimeDefault
+  containers:
+    - name: app
+      image: alpine:3.25
+      command: ["sh", "-c", "echo Connecting to the database...; sleep 2; echo ERROR: DB_HOST is not set; exit 1"]
+      resources:
+        requests:
+          cpu: 10m
+          memory: 16Mi
+        limits:
+          cpu: 50m
+          memory: 32Mi
+      securityContext:
+        allowPrivilegeEscalation: false
+        readOnlyRootFilesystem: true
+        capabilities:
+          drop: ["ALL"]

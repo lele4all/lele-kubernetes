@@ -1,0 +1,15 @@
+# Two namespaces for the same application (lesson 01-4).
+# Apply it with:  kubectl apply -f 01-cluster-basics/01-beginner/examples/namespaces.yaml
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: shop-dev
+  labels:
+    env: dev
+---
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: shop-test
+  labels:
+    env: test

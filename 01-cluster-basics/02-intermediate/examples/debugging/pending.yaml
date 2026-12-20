@@ -1,0 +1,30 @@
+# Broken on purpose (lesson 02-4): it requests more CPU than any node has, so the Pod stays Pending.
+apiVersion: v1
+kind: Pod
+metadata:
+  name: too-big
+  labels:
+    app: too-big
+spec:
+  securityContext:
+    runAsNonRoot: true
+    runAsUser: 10001
+    runAsGroup: 10001
+    seccompProfile:
+      type: RuntimeDefault
+  containers:
+    - name: app
+      image: alpine:3.25
+      command: ["sleep", "3600"]
+      resources:
+        requests:
+          cpu: "64"
+          memory: 16Mi
+        limits:
+          cpu: "64"
+          memory: 32Mi
+      securityContext:
+        allowPrivilegeEscalation: false
+        readOnlyRootFilesystem: true
+        capabilities:
+          drop: ["ALL"]

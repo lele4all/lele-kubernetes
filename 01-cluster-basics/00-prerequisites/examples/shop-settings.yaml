@@ -1,0 +1,30 @@
+# Two ConfigMaps in one file: a YAML practice file for lesson 00-2.
+# Check it against your cluster with:
+#   kubectl apply --dry-run=server -f 01-cluster-basics/00-prerequisites/examples/shop-settings.yaml
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: shop-settings
+  labels:
+    app: shop
+    env: dev
+data:
+  SHOP_NAME: LeLe Shop
+  # Values in a ConfigMap are strings: quote numbers and booleans.
+  PAGE_SIZE: "20"
+  SHOW_PRICES: "true"
+  # A literal block (|) keeps every line break.
+  welcome.txt: |
+    Welcome to the LeLe Shop.
+    Prices include taxes.
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: shop-feature-flags
+data:
+  # A folded block (>) joins lines with spaces.
+  description: >
+    Feature flags for the LeLe Shop.
+    One flag per key.
+  NEW_CHECKOUT: "false"
