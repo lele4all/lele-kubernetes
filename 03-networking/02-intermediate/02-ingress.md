@@ -90,5 +90,5 @@ Do [exercise 2](exercises/README.md#exercise-2--the-ingress-resource).
 ## Further reading
 
 - [Ingress](https://kubernetes.io/docs/concepts/services-networking/ingress/), from the official documentation.
-- [Migrating from Ingress](https://gateway-api.sigs.k8s.io/guides/migrating-from-ingress/), from the Gateway API
+- [Migrating from Ingress](https://gateway-api.sigs.k8s.io/guides/getting-started/migrating-from-ingress/), from the Gateway API
   project.

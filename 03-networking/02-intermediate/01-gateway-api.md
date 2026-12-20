@@ -208,7 +208,7 @@ Do [exercise 1](exercises/README.md#exercise-1--the-gateway-api).
 ## Further reading
 
 - [Gateway API](https://gateway-api.sigs.k8s.io/), the project site, including the
-  [API overview](https://gateway-api.sigs.k8s.io/concepts/api-overview/).
+  [API overview](https://gateway-api.sigs.k8s.io/docs/concepts/api-overview/).
 - [Envoy Gateway quickstart](https://gateway.envoyproxy.io/docs/tasks/quickstart/).
 - [Gateway API on Kubernetes](https://kubernetes.io/docs/concepts/services-networking/gateway/), from the official
   documentation.
