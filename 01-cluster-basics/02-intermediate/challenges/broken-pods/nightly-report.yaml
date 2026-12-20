@@ -1,0 +1,32 @@
+# Challenge: one of three broken Pods. Do not read the fix in a lesson: find it with kubectl.
+apiVersion: v1
+kind: Pod
+metadata:
+  name: nightly-report
+  labels:
+    app: nightly-report
+spec:
+  nodeSelector:
+    disktype: ssd
+  securityContext:
+    runAsNonRoot: true
+    runAsUser: 10001
+    runAsGroup: 10001
+    seccompProfile:
+      type: RuntimeDefault
+  containers:
+    - name: report
+      image: alpine:3.25
+      command: ["sh", "-c", "echo Report generated at $(date -u); sleep 3600"]
+      resources:
+        requests:
+          cpu: 10m
+          memory: 16Mi
+        limits:
+          cpu: 50m
+          memory: 32Mi
+      securityContext:
+        allowPrivilegeEscalation: false
+        readOnlyRootFilesystem: true
+        capabilities:
+          drop: ["ALL"]

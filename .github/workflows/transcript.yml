@@ -1,0 +1,39 @@
+name: transcript (temporary)
+
+# TEMPORARY: captures the real output of every lesson command. Removed before merge.
+on:
+  push:
+    branches: [claude/project-thread-j3s548]
+    paths: [".github/transcript/**", ".github/workflows/transcript.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  kind:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Run phase 1 commands
+        run: .github/transcript/phase1.sh
+
+  minikube:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Run the Minikube lesson commands
+        run: |
+          set -x
+          cd "$RUNNER_TEMP"
+          curl -LO "https://github.com/kubernetes/minikube/releases/download/v1.39.0/minikube-linux-amd64"
+          curl -LO "https://github.com/kubernetes/minikube/releases/download/v1.39.0/minikube-linux-amd64.sha256"
+          cat minikube-linux-amd64.sha256
+          echo "$(cat minikube-linux-amd64.sha256)  minikube-linux-amd64" | sha256sum --check
+          sudo install minikube-linux-amd64 /usr/local/bin/minikube
+          minikube version
+          minikube start --driver=docker --kubernetes-version=v1.37.0 --memory=4096 --cpus=2 2>&1
+          kubectl config current-context
+          kubectl get nodes
+          minikube status
+          minikube stop
+          minikube delete

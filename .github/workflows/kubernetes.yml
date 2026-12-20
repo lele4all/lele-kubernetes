@@ -1,8 +1,8 @@
 name: kubernetes
 
 # Checks every Kubernetes manifest and every Kind cluster configuration (ADR-0005).
-# The server-side dry run of lesson examples, the Helm chart checks, and the guided project's
-# end-to-end job are added with the first lessons, the first chart, and the guided project.
+# The Helm chart checks and the guided project's end-to-end job are added with the first chart
+# and the guided project.
 
 on:
   push:
@@ -122,4 +122,45 @@ jobs:
           kubectl version
       - name: Delete the cluster
         if: always()
+        run: kind delete clusters --all
+
+  lesson-examples:
+    name: Dry-run lesson examples on Kind (server side)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: List lesson examples
+        id: list
+        run: |
+          # Manifests inside topic folders: examples/ and challenges/.
+          git ls-files '[0-9][0-9]-*/*.yaml' '[0-9][0-9]-*/*.yml' > examples.txt || true
+          echo "count=$(wc -l < examples.txt)" >> "$GITHUB_OUTPUT"
+          cat examples.txt
+      - name: Install Kind and kubectl
+        if: steps.list.outputs.count != '0'
+        working-directory: ${{ runner.temp }}
+        run: |
+          curl -sSfLo kind "https://github.com/kubernetes-sigs/kind/releases/download/v${KIND_VERSION}/kind-linux-amd64"
+          echo "${KIND_SHA256}  kind" | sha256sum --check
+          curl -sSfLO "https://dl.k8s.io/release/v${KUBECTL_VERSION}/bin/linux/amd64/kubectl"
+          echo "${KUBECTL_SHA256}  kubectl" | sha256sum --check
+          chmod +x kind kubectl
+          sudo mv kind kubectl /usr/local/bin/
+      - name: Create the lesson cluster
+        if: steps.list.outputs.count != '0'
+        run: kind create cluster --config kind/single-node.yaml --wait 120s
+      - name: Apply every example with --dry-run=server
+        if: steps.list.outputs.count != '0'
+        # The API server validates each object (schemas, defaults, admission) without storing it.
+        # Examples do not set metadata.namespace, so they dry-run in the default namespace.
+        run: |
+          failed=0
+          while read -r file; do
+            echo "::group::${file}"
+            kubectl apply --dry-run=server -f "${file}" || failed=1
+            echo "::endgroup::"
+          done < examples.txt
+          exit "${failed}"
+      - name: Delete the cluster
+        if: always() && steps.list.outputs.count != '0'
         run: kind delete clusters --all
