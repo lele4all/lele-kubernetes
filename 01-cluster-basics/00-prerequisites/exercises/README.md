@@ -21,9 +21,9 @@ docker exec check nginx -v           # nginx version: nginx/1.30.9
 docker rm -f check
 ```
 
-3. An image is a read-only template; a container is a running instance of it with its own writable layer.
-   Kubernetes runs containers across many machines and keeps them in the state you describe: it places them, restarts
-   or replaces them when they fail, and connects them.
+Question 3: an image is a read-only template; a container is a running instance of it with its own writable layer.
+Kubernetes runs containers across many machines and keeps them in the state you describe: it places them, restarts
+or replaces them when they fail, and connects them.
 
 If any step was hard, revisit the matching `lele-docker` lesson from the table in lesson 1 before you go on.
 

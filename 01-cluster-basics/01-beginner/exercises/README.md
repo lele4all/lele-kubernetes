@@ -31,10 +31,10 @@ kube-proxy-qdnd5                             lele-control-plane
 kube-scheduler-lele-control-plane            lele-control-plane
 ```
 
-2. `coredns`: cluster DNS (two copies). `etcd`: the database. `kindnet`: Kind's Pod network. `kube-apiserver`,
-   `kube-controller-manager`, `kube-scheduler`: the rest of the control plane. `kube-proxy`: Service networking on the node.
-3. The **kubelet**. It is the program that starts Pods, so it cannot be a Pod itself: it runs directly on the node.
-   The container runtime, containerd, is not a Pod either.
+Question 2: `coredns` is the cluster DNS (two copies). `etcd`: the database. `kindnet`: Kind's Pod network. `kube-apiserver`,
+`kube-controller-manager`, `kube-scheduler`: the rest of the control plane. `kube-proxy`: Service networking on the node.
+Question 3: the **kubelet**. It is the program that starts Pods, so it cannot be a Pod itself: it runs directly on the node.
+The container runtime, containerd, is not a Pod either.
 
 </details>
 
@@ -84,7 +84,10 @@ kubectl delete pod oops
 ```
 
 ```text
-OOPS_ID_OUTPUT
+pod/oops created
+pod/oops condition met
+uid=0(root) gid=0(root) groups=0(root),1(bin),2(daemon),3(sys),4(adm),6(disk),10(wheel),11(floppy),20(dialout),26(tape),27(video)
+pod "oops" deleted from default namespace
 ```
 
 `oops` runs as **root**: `kubectl run` adds no security settings, and the official nginx image starts as root. The

@@ -81,7 +81,10 @@ kubectl diff -f 01-cluster-basics/02-intermediate/examples/declarative/catalog-p
 ```
 
 ```text
-EX2_DIFF_OUTPUT
+-  generation: 1
++  generation: 2
+-  - image: nginxinc/nginx-unprivileged:1.30-alpine
++  - image: nginxinc/nginx-unprivileged:1.31-alpine
 ```
 
 ```bash
@@ -92,7 +95,11 @@ kubectl exec catalog -- nginx -v
 ```
 
 ```text
-EX2_APPLY_OUTPUT
+pod/catalog configured
+pod/catalog condition met
+NAME      READY   STATUS    RESTARTS     AGE
+catalog   1/1     Running   1 (5s ago)   6s
+nginx version: nginx/1.31.7
 ```
 
 Same Pod, same name and IP, but the kubelet stopped the old container and started a new one from the new image, which
@@ -126,7 +133,12 @@ kubectl config get-contexts -o name
 ```
 
 ```text
-EX3_OUTPUT
+Context "lele-system" created.
+NAME                                         READY   STATUS    RESTARTS   AGE
+coredns-559f6c778d-7b6tp                     1/1     Running   0          71s
+coredns-559f6c778d-nxtvs                     1/1     Running   0          71s
+kind-lele
+lele-system
 ```
 
 ```bash
@@ -135,7 +147,9 @@ kubectl get nodes
 ```
 
 ```text
-EX3_DELETE_OUTPUT
+deleted context lele-system from /home/runner/.kube/config
+NAME                 STATUS   ROLES           AGE   VERSION
+lele-control-plane   Ready    control-plane   81s   v1.37.0
 ```
 
 Deleting a context only removes its entry from your kubeconfig; the cluster keeps running. Teams often create one
@@ -164,7 +178,10 @@ kubectl get pod sleeper
 ```
 
 ```text
-EX4_WAIT_OUTPUT
+pod/sleeper created
+pod/sleeper condition met
+NAME      READY   STATUS             RESTARTS      AGE
+sleeper   0/1     CrashLoopBackOff   1 (13s ago)   20s
 ```
 
 ```bash
@@ -174,7 +191,9 @@ kubectl delete pod sleeper
 ```
 
 ```text
-EX4_LOGS_OUTPUT
+3
+starting
+pod "sleeper" deleted from default namespace
 ```
 
 `--command` makes everything after `--` the container's command, instead of arguments to the image's default command.
@@ -204,7 +223,9 @@ kubectl get pod welcome
 ```
 
 ```text
-EX5_GET_OUTPUT
+pod/welcome created
+NAME      READY   STATUS     RESTARTS   AGE
+welcome   0/1     Init:0/1   0          20s
 ```
 
 `Init:0/1` forever: the init container never finishes, because no service called `catalog-db` exists, so nginx never
@@ -216,7 +237,10 @@ kubectl delete -f /tmp/init-broken.yaml
 ```
 
 ```text
-EX5_LOGS_OUTPUT
+Waiting for the cluster DNS...
+Waiting for the cluster DNS...
+Waiting for the cluster DNS...
+pod "welcome" deleted from default namespace
 ```
 
 This is the common "wait for the database" pattern, and its common failure: when a dependency's name is wrong, the

@@ -128,7 +128,9 @@ kubectl get pod catalog -L version
 ```
 
 ```text
-CATALOG_V2_OUTPUT
+pod/catalog configured
+NAME      READY   STATUS    RESTARTS   AGE   VERSION
+catalog   1/1     Running   0          1s    2
 ```
 
 The Pod was updated in place: same Pod, new label.

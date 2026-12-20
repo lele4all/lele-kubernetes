@@ -157,7 +157,8 @@ kubectl get pod web-dev -o jsonpath='{.metadata.annotations.lele4all\.github\.io
 ```
 
 ```text
-ANNOTATE_OUTPUT
+pod/web-dev annotated
+SHOP-42
 ```
 
 Dots inside a key must be escaped with `\.` in JSONPath. A prefix such as `lele4all.github.io/` shows who owns the key.

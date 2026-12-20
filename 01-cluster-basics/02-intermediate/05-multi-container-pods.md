@@ -93,6 +93,7 @@ kubectl logs status-page | head -n 1
 ```text
 nginx writer
 Defaulted container "nginx" out of: nginx, writer
+/docker-entrypoint.sh: /docker-entrypoint.d/ is not empty, will attempt to perform configuration
 ```
 
 Without `-c`, `kubectl` picks the first container and tells you so. Be explicit:
@@ -102,7 +103,7 @@ kubectl exec status-page -c writer -- cat /html/index.html
 ```
 
 ```text
-SIDECAR_CAT_OUTPUT
+LeLe Shop is up. Last check: 21:23:34 UTC
 ```
 
 Now ask nginx, from the **writer** container, over `localhost`:
@@ -112,11 +113,11 @@ kubectl exec status-page -c writer -- wget -qO- http://127.0.0.1:8080
 ```
 
 ```text
-SIDECAR_WGET_OUTPUT
+LeLe Shop is up. Last check: 21:23:34 UTC
 ```
 
 The writer reached nginx on `127.0.0.1` because they share the Pod's network, and nginx served the file the writer
-wrote because they share the volume. Run the command again after a few seconds: the time changes.
+wrote because they share the volume. Run the command again after a few seconds: the time changes, for example to `21:23:39 UTC`.
 
 Use `127.0.0.1`, not `localhost`, here: the start script of this nginx image could not enable IPv6 on the read-only
 file system (you saw that message in the logs in level 01), and `wget` tries the IPv6 address `::1` for `localhost`.
