@@ -15,8 +15,8 @@ spec:
   containers:
     - name: import
       image: alpine:3.25
-      # Stands in for an import job that loads the whole product file into memory.
-      command: ["sh", "-c", "echo Importing products...; tail /dev/zero"]
+      # Stands in for an import that loads the whole 48 MB product file into memory, then waits for the next file.
+      command: ["sh", "-c", "echo Importing products...; head -c 48m /dev/zero | tail > /dev/null && echo Import done. && sleep 3600"]
       resources:
         requests:
           cpu: 50m
