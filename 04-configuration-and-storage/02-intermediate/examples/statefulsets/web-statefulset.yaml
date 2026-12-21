@@ -1,0 +1,80 @@
+# Three web Pods with stable names and one volume each (lesson 02-3).
+# The headless Service gives each Pod a DNS name: web-0.web, web-1.web, web-2.web.
+# Apply it with:  kubectl apply -f 04-configuration-and-storage/02-intermediate/examples/statefulsets/web-statefulset.yaml
+apiVersion: v1
+kind: Service
+metadata:
+  name: web
+  labels:
+    app: web
+spec:
+  clusterIP: None
+  selector:
+    app: web
+  ports:
+    - name: http
+      port: 80
+      targetPort: http
+---
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: web
+  labels:
+    app: web
+spec:
+  serviceName: web
+  replicas: 3
+  selector:
+    matchLabels:
+      app: web
+  template:
+    metadata:
+      labels:
+        app: web
+    spec:
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 101
+        runAsGroup: 101
+        fsGroup: 101
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: nginx
+          image: nginxinc/nginx-unprivileged:1.30-alpine
+          # Writes the page only once: on later starts, the page on the volume is kept.
+          command: ["/bin/sh", "-c", "[ -f /usr/share/nginx/html/index.html ] || echo \"$(hostname) first started at $(date -u +%H:%M:%S)\" > /usr/share/nginx/html/index.html; exec /docker-entrypoint.sh nginx -g 'daemon off;'"]
+          ports:
+            - name: http
+              containerPort: 8080
+          resources:
+            requests:
+              cpu: 50m
+              memory: 32Mi
+            limits:
+              cpu: 200m
+              memory: 64Mi
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
+          volumeMounts:
+            - name: html
+              mountPath: /usr/share/nginx/html
+            - name: tmp
+              mountPath: /tmp
+      volumes:
+        - name: tmp
+          emptyDir: {}
+  # One PersistentVolumeClaim per Pod: html-web-0, html-web-1, html-web-2.
+  volumeClaimTemplates:
+    - metadata:
+        name: html
+      spec:
+        accessModes:
+          - ReadWriteOnce
+        resources:
+          requests:
+            storage: 50Mi

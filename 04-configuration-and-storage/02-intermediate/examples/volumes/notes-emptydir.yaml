@@ -1,0 +1,39 @@
+# Notes kept in an emptyDir volume: they live and die with the Pod (lesson 02-1).
+# Apply it with:  kubectl apply -f 04-configuration-and-storage/02-intermediate/examples/volumes/notes-emptydir.yaml
+apiVersion: v1
+kind: Pod
+metadata:
+  name: notes-temp
+  labels:
+    app: notes
+spec:
+  securityContext:
+    runAsNonRoot: true
+    runAsUser: 10001
+    runAsGroup: 10001
+    fsGroup: 10001
+    seccompProfile:
+      type: RuntimeDefault
+  containers:
+    - name: app
+      image: alpine:3.25
+      # Adds one line per start, then prints the whole file.
+      command: ["sh", "-c", "echo \"Pod $(hostname) started at $(date -u +%H:%M:%S)\" >> /data/notes.txt; cat /data/notes.txt; sleep infinity"]
+      volumeMounts:
+        - name: data
+          mountPath: /data
+      resources:
+        requests:
+          cpu: 10m
+          memory: 16Mi
+        limits:
+          cpu: 100m
+          memory: 32Mi
+      securityContext:
+        allowPrivilegeEscalation: false
+        readOnlyRootFilesystem: true
+        capabilities:
+          drop: ["ALL"]
+  volumes:
+    - name: data
+      emptyDir: {}
