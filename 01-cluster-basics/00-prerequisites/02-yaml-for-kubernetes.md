@@ -63,7 +63,7 @@ indented under it. Two spaces per level, never tabs.
 
 Some fields, such as the values of a ConfigMap, must be strings. YAML reads `20` as a number and `true` as a boolean,
 so quote them: `PAGE_SIZE: "20"`. The API server rejects a number where it expects a string. You will see that error
-at the end of the [next lesson](03-install-kubectl-and-kind.md#check-a-manifest-against-your-cluster).
+at the end of the [next lesson](03-install-kubectl-and-kind.md#7-check-a-manifest-against-your-cluster).
 
 ### Multi-line strings
 
