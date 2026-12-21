@@ -1,0 +1,16 @@
+# The shop Gateway: one HTTP entry point on port 80 (lesson 02-1).
+# Owned by the platform team; application teams attach HTTPRoutes to it.
+# Apply it with:  kubectl apply -f 03-networking/02-intermediate/examples/gateway/shop-gateway.yaml
+apiVersion: gateway.networking.k8s.io/v1
+kind: Gateway
+metadata:
+  name: shop
+spec:
+  gatewayClassName: eg
+  listeners:
+    - name: http
+      protocol: HTTP
+      port: 80
+      allowedRoutes:
+        namespaces:
+          from: Same

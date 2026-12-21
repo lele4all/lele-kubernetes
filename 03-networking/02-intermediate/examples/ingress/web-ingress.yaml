@@ -1,0 +1,20 @@
+# The same routing as gateway/web-route.yaml, written as an Ingress (lesson 02-2).
+# For reading and comparison: this cluster runs no Ingress controller, so nothing serves it.
+# Apply it with:  kubectl apply -f 03-networking/02-intermediate/examples/ingress/web-ingress.yaml
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: web
+spec:
+  ingressClassName: nginx
+  rules:
+    - host: shop.local
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: web
+                port:
+                  number: 80

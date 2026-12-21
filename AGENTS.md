@@ -37,12 +37,14 @@ The ecosystem-wide rules in [lele-playground/AGENTS.md](https://github.com/lele4
 ```bash
 npx markdownlint-cli2 "**/*.md"
 lychee --config lychee.toml --offline .
-git ls-files '*.yaml' '*.yml' | grep -v -E '^(\.github/|kind/)' | xargs -r kubeconform -strict -summary -kubernetes-version 1.37.0
+git ls-files '*.yaml' '*.yml' | grep -v -E '^(\.github/|kind/)' | xargs -r kubeconform -strict -summary -kubernetes-version 1.37.0 \
+  -schema-location default -schema-location 'https://raw.githubusercontent.com/datreeio/CRDs-catalog/6e41066928e40c53fca051e347546547ec96bb43/{{.Group}}/{{.ResourceKind}}_{{.ResourceAPIVersion}}.json'
 trivy config --skip-dirs .github --skip-dirs kind --severity CRITICAL,HIGH --exit-code 1 .
 kind create cluster --config kind/single-node.yaml && kind delete cluster --name lele
 ```
 
-The `docs-quality` and `kubernetes` GitHub Actions workflows run the same checks.
+The `docs-quality` and `kubernetes` GitHub Actions workflows run the same checks. The CRDs catalog commit must match
+`CRDS_CATALOG_SHA` in `.github/workflows/kubernetes.yml`.
 
 ## Workflow
 

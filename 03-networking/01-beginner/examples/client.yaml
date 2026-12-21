@@ -1,0 +1,32 @@
+# A small Pod to send requests from inside the cluster (lessons 01-1 to 02-3).
+# Alpine's BusyBox includes wget and nslookup.
+# Apply it with:  kubectl apply -f 03-networking/01-beginner/examples/client.yaml
+apiVersion: v1
+kind: Pod
+metadata:
+  name: client
+  labels:
+    app: client
+spec:
+  securityContext:
+    runAsNonRoot: true
+    runAsUser: 10001
+    runAsGroup: 10001
+    seccompProfile:
+      type: RuntimeDefault
+  containers:
+    - name: client
+      image: alpine:3.25
+      command: ["sleep", "infinity"]
+      resources:
+        requests:
+          cpu: 10m
+          memory: 16Mi
+        limits:
+          cpu: 100m
+          memory: 32Mi
+      securityContext:
+        allowPrivilegeEscalation: false
+        readOnlyRootFilesystem: true
+        capabilities:
+          drop: ["ALL"]

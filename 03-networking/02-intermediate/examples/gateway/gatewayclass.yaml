@@ -1,0 +1,9 @@
+# The GatewayClass for Envoy Gateway (lesson 02-1). Cluster-scoped: one per implementation.
+# Install Envoy Gateway first (see the lesson), then:
+#   kubectl apply -f 03-networking/02-intermediate/examples/gateway/gatewayclass.yaml
+apiVersion: gateway.networking.k8s.io/v1
+kind: GatewayClass
+metadata:
+  name: eg
+spec:
+  controllerName: gateway.envoyproxy.io/gatewayclass-controller

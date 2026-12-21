@@ -1,0 +1,20 @@
+# Routes http://shop.local/ to the web Service (lesson 02-1).
+# Owned by the application team.
+# Apply it with:  kubectl apply -f 03-networking/02-intermediate/examples/gateway/web-route.yaml
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: web
+spec:
+  parentRefs:
+    - name: shop
+  hostnames:
+    - shop.local
+  rules:
+    - matches:
+        - path:
+            type: PathPrefix
+            value: /
+      backendRefs:
+        - name: web
+          port: 80

@@ -39,15 +39,15 @@ and skips the levels that do not apply ([ADR-0001](docs/adr/0001-topics-levels-a
 | [`05-packaging-and-delivery`](05-packaging-and-delivery/README.md) | Helm 4, Kustomize, and the guided project |
 | `06-cluster-security` | RBAC, Pod Security Standards, and policies (advanced and expert levels) |
 
-Start with [`01-cluster-basics`](01-cluster-basics/README.md), then [`02-workloads`](02-workloads/README.md). The other
-topics are being written, and their READMEs already list the lessons planned for levels `00` to `02`.
+Start with [`01-cluster-basics`](01-cluster-basics/README.md), then [`02-workloads`](02-workloads/README.md) and
+[`03-networking`](03-networking/README.md). The other topics are being written, and their READMEs already list the lessons planned for levels `00` to `02`.
 Progress is shown by level, not by maturity labels:
 
 | Topic | 00 | 01 | 02 | 03 | 04 | 05 |
 | --- | :-: | :-: | :-: | :-: | :-: | :-: |
 | `01-cluster-basics` | ✅ | ✅ | ✅ | | | |
 | `02-workloads` | ✅ | ✅ | ✅ | | | |
-| `03-networking` | | | | | | |
+| `03-networking` | ✅ | ✅ | ✅ | | | |
 | `04-configuration-and-storage` | | | | | | |
 | `05-packaging-and-delivery` | | | | | | |
 | `06-cluster-security` | | | | | | |

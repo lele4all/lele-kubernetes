@@ -39,6 +39,11 @@ env:
   KUBECONFORM_SHA256: 9bc2bffbf71f261128533edaf912153948b7ff238f9a531ae6d34466ec287883
   TRIVY_VERSION: "0.77.0"
   TRIVY_SHA256: c9504e6ff8184b91e8e7266c84ad8538f76347f1e5488e07cb083855883cd9a6
+  # Gateway API CRDs, the version bundled with Envoy Gateway (ADR-0006).
+  GATEWAY_API_VERSION: "1.6.1"
+  GATEWAY_API_SHA256: 24d931f22abd8e40c973264319ead7cfa09d0fb7716b7ab1ee2ff174cb063a73
+  # JSON schemas for CRDs such as the Gateway API, pinned to a commit of datreeio/CRDs-catalog.
+  CRDS_CATALOG_SHA: 6e41066928e40c53fca051e347546547ec96bb43
 
 jobs:
   manifests:
@@ -63,7 +68,11 @@ jobs:
           sudo mv kubeconform /usr/local/bin/
       - name: Validate against the Kubernetes ${{ env.KUBERNETES_VERSION }} schemas
         if: steps.list.outputs.count != '0'
-        run: xargs kubeconform -strict -summary -kubernetes-version "${KUBERNETES_VERSION}" < manifests.txt
+        run: |
+          xargs kubeconform -strict -summary -kubernetes-version "${KUBERNETES_VERSION}" \
+            -schema-location default \
+            -schema-location "https://raw.githubusercontent.com/datreeio/CRDs-catalog/${CRDS_CATALOG_SHA}/{{.Group}}/{{.ResourceKind}}_{{.ResourceAPIVersion}}.json" \
+            < manifests.txt
       - name: No manifests yet
         if: steps.list.outputs.count == '0'
         run: echo "No Kubernetes manifests found."
@@ -149,6 +158,14 @@ jobs:
       - name: Create the lesson cluster
         if: steps.list.outputs.count != '0'
         run: kind create cluster --config kind/single-node.yaml --wait 120s
+      - name: Install the Gateway API CRDs
+        if: steps.list.outputs.count != '0'
+        working-directory: ${{ runner.temp }}
+        run: |
+          curl -sSfLO "https://github.com/kubernetes-sigs/gateway-api/releases/download/v${GATEWAY_API_VERSION}/standard-install.yaml"
+          echo "${GATEWAY_API_SHA256}  standard-install.yaml" | sha256sum --check
+          kubectl apply --server-side -f standard-install.yaml
+          kubectl wait --for=condition=Established crd --all --timeout=60s
       - name: Apply every example with --dry-run=server
         if: steps.list.outputs.count != '0'
         # The API server validates each object (schemas, defaults, admission) without storing it.
