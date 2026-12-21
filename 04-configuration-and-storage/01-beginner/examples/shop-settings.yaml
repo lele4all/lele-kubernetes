@@ -1,0 +1,13 @@
+# Non-secret settings for the shop, as key-value pairs and as a whole file (lesson 01-1).
+# Apply it with:  kubectl apply -f 04-configuration-and-storage/01-beginner/examples/shop-settings.yaml
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: shop-settings
+  labels:
+    app: shop
+data:
+  SHOP_CURRENCY: EUR
+  PAGE_SIZE: "20"
+  banner.txt: |
+    Welcome to the LeLe Shop!

@@ -1,0 +1,51 @@
+# Reads shop-settings two ways: two keys as environment variables, and every key as a file (lesson 01-1).
+# Apply it with:  kubectl apply -f 04-configuration-and-storage/01-beginner/examples/settings-demo.yaml
+apiVersion: v1
+kind: Pod
+metadata:
+  name: settings-demo
+  labels:
+    app: settings-demo
+spec:
+  securityContext:
+    runAsNonRoot: true
+    runAsUser: 10001
+    runAsGroup: 10001
+    seccompProfile:
+      type: RuntimeDefault
+  containers:
+    - name: app
+      image: alpine:3.25
+      # Every 10 seconds, print what the application sees.
+      command: ["sh", "-c", "while true; do echo \"currency=$SHOP_CURRENCY page_size=$PAGE_SIZE banner=$(cat /etc/shop/banner.txt)\"; sleep 10; done"]
+      env:
+        - name: SHOP_CURRENCY
+          valueFrom:
+            configMapKeyRef:
+              name: shop-settings
+              key: SHOP_CURRENCY
+        - name: PAGE_SIZE
+          valueFrom:
+            configMapKeyRef:
+              name: shop-settings
+              key: PAGE_SIZE
+      volumeMounts:
+        - name: settings
+          mountPath: /etc/shop
+          readOnly: true
+      resources:
+        requests:
+          cpu: 10m
+          memory: 16Mi
+        limits:
+          cpu: 100m
+          memory: 32Mi
+      securityContext:
+        allowPrivilegeEscalation: false
+        readOnlyRootFilesystem: true
+        capabilities:
+          drop: ["ALL"]
+  volumes:
+    - name: settings
+      configMap:
+        name: shop-settings

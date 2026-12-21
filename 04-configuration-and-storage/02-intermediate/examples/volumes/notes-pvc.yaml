@@ -1,0 +1,14 @@
+# A claim for 100 MiB of storage from the default StorageClass (lessons 02-1 and 02-2).
+# Apply it with:  kubectl apply -f 04-configuration-and-storage/02-intermediate/examples/volumes/notes-pvc.yaml
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: notes-data
+  labels:
+    app: notes
+spec:
+  accessModes:
+    - ReadWriteOnce
+  resources:
+    requests:
+      storage: 100Mi
