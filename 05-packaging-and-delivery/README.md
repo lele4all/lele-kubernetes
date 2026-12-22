@@ -6,41 +6,29 @@ service from `lele-docker` to your Kind cluster.
 
 ## Levels
 
-Lessons are being written. This outline lists what each level will contain
-([ADR-0011](https://github.com/lele4all/lele-playground/blob/main/docs/adr/0011-repository-creation-and-work-in-progress-limit.md)).
-
 | Level | You will be able to | Estimated time |
 | --- | --- | --- |
-| 00 — Prerequisites | Check that you have what this topic needs | 15 min |
-| 01 — Beginner | Write a Helm chart, then install, upgrade, and roll back a release | 3–4 h |
-| 02 — Intermediate | Use Kustomize overlays, test and lint charts, and complete the guided project | 8–10 h |
-| Interview preparation | Answer common interview questions about Helm and Kustomize | 1–2 h |
+| [00 — Prerequisites](00-prerequisites/README.md) | Install Helm 4 and check that you have what this topic needs | 30 min |
+| [01 — Beginner](01-beginner/README.md) | Write a Helm chart, then install, upgrade, and roll back a release | 3–4 h |
+| [02 — Intermediate](02-intermediate/README.md) | Use Kustomize overlays, test and lint charts, and choose between Helm and Kustomize | 3–4 h, plus the guided project |
+| [Interview preparation](interview/README.md) | Answer common interview questions about Helm and Kustomize | 1–2 h |
+
+The guided project of level 02, **the LeLe Shop catalog on Kind**, is the next step
+([ADR-0004](../docs/adr/0004-guided-project-deployment.md)). Step by step, the catalog service and PostgreSQL go from
+plain manifests to a Helm chart with a Gateway route, probes, a StatefulSet, and a Helm test, installed and tested in
+CI on a Kind cluster. Its challenge is to keep the catalog available when a node fails, on the three-node cluster. It
+needs the catalog service image published by `lele-docker`, so it comes in its own pull request.
 
 Level `03-advanced` (charts in OCI registries, a first look at GitOps) and `05-real-world-projects` (the full LeLe Shop
 on Kind) are planned after the first milestone.
 
-## Planned lessons
+## How to work through this topic
 
-### 00 — Prerequisites
+1. Do the levels in order. Level 00 installs Helm 4 and is a self-check that tells you what to revisit first.
+2. Run every command yourself, from the root of your clone of this repository, on the cluster from
+   [`kind/single-node.yaml`](../kind/single-node.yaml). Kustomize needs no installation: it is part of `kubectl`.
+3. Do the exercises before you open their solutions.
+4. Practice answering the [interview questions](interview/README.md) out loud.
 
-Links to topics [01](../01-cluster-basics/README.md) to [04](../04-configuration-and-storage/README.md), levels `00` to `02`,
-and installing Helm 4.
-
-### 01 — Beginner
-
-1. Why package manifests: the problems of copying YAML between environments.
-2. Your first Helm chart.
-3. Values and templates.
-4. Install, upgrade, and roll back a release.
-
-### 02 — Intermediate
-
-1. Kustomize overlays for environments.
-2. Linting and testing charts.
-3. Helm or Kustomize: how to choose.
-
-**Guided project: the LeLe Shop catalog on Kind** ([ADR-0004](../docs/adr/0004-guided-project-deployment.md)).
-Step by step, the catalog service and PostgreSQL go from plain manifests to a Helm chart with a Gateway route, probes,
-a StatefulSet, and a Helm test, installed and tested in CI on a Kind cluster.
-
-Challenge: keep the catalog available when a node fails, on the three-node cluster.
+Every chart in this topic is linted, rendered, and validated in CI against Kubernetes 1.37, and every Kustomize overlay
+is built and validated the same way. Both are also applied to a Kind cluster with a server-side dry run.

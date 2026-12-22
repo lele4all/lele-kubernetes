@@ -40,8 +40,9 @@ and skips the levels that do not apply ([ADR-0001](docs/adr/0001-topics-levels-a
 | `06-cluster-security` | RBAC, Pod Security Standards, and policies (advanced and expert levels) |
 
 Start with [`01-cluster-basics`](01-cluster-basics/README.md), then [`02-workloads`](02-workloads/README.md),
-[`03-networking`](03-networking/README.md), and [`04-configuration-and-storage`](04-configuration-and-storage/README.md).
-The other topics are being written, and their READMEs already list the lessons planned for levels `00` to `02`.
+[`03-networking`](03-networking/README.md), [`04-configuration-and-storage`](04-configuration-and-storage/README.md), and
+[`05-packaging-and-delivery`](05-packaging-and-delivery/README.md).
+`06-cluster-security` starts at level `03` and comes after the first milestone.
 Progress is shown by level, not by maturity labels:
 
 | Topic | 00 | 01 | 02 | 03 | 04 | 05 |
@@ -50,7 +51,7 @@ Progress is shown by level, not by maturity labels:
 | `02-workloads` | ✅ | ✅ | ✅ | | | |
 | `03-networking` | ✅ | ✅ | ✅ | | | |
 | `04-configuration-and-storage` | ✅ | ✅ | ✅ | | | |
-| `05-packaging-and-delivery` | | | | | | |
+| `05-packaging-and-delivery` | ✅ | ✅ | 🚧 | | | |
 | `06-cluster-security` | | | | | | |
 
 Legend: ✅ available · 🚧 in progress · blank: not started.
@@ -66,8 +67,8 @@ Everything runs locally and for free on a [Kind](https://kind.sigs.k8s.io/) clus
 | Platform | Linux and Windows with WSL2 (tested), macOS (best effort) |
 | Memory | 8 GB of RAM for the single-node cluster; more for the optional multi-node exercises |
 
-The shared cluster configurations are in [`kind/`](kind/README.md). Examples target Kubernetes 1.37, Kind 0.33, and
-`kubectl` 1.37, and every command is run by the author before publication. Details are in
+The shared cluster configurations are in [`kind/`](kind/README.md). Examples target Kubernetes 1.37, Kind 0.33,
+`kubectl` 1.37, and Helm 4.3, and every command is run by the author before publication. Details are in
 [ADR-0003](docs/adr/0003-supported-learner-environments.md) and [ADR-0005](docs/adr/0005-kubernetes-ci-checks-and-version-policy.md).
 
 ## Interview preparation
