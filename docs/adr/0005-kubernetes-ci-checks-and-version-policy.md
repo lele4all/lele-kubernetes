@@ -26,7 +26,8 @@ pull requests slow, and without trusting third-party GitHub Actions more than ne
   **Kubernetes 1.37** (`kindest/node:v1.37.0`, pinned by digest) with **Kind 0.33.0** and **kubectl 1.37**.
 - The repository moves to a newer minor version once a year, or earlier when the pinned one leaves upstream support.
   The move updates every file in `kind/`, this workflow, and the version notes in lessons in one pull request.
-- Tool versions (Kind, kubectl, kubeconform, Trivy, and Helm when it arrives) and the Kind node image are reviewed quarterly.
+- Tool versions (Kind, kubectl, kubeconform, and Helm when it arrives) and the Kind node image are reviewed quarterly.
+  Trivy is pinned and reviewed in the shared workflow.
 
 ### Workflows
 
@@ -43,16 +44,18 @@ The `kubernetes` workflow grows with the content:
 
 Rules for every workflow:
 
-- Kind, kubectl, kubeconform, Trivy, and Helm are downloaded at pinned versions and checked against a SHA-256 checksum.
+- Kind, kubectl, kubeconform, and Helm are downloaded at pinned versions and checked against a SHA-256 checksum.
   No third-party action installs them.
 - Third-party actions are pinned by commit SHA; `permissions` default to `contents: read`.
-- Trivy fails on CRITICAL or HIGH misconfigurations. A deliberately insecure lesson example is listed in `.trivyignore`
+- Trivy runs through `reusable-trivy-config.yml` in `lele4all/.github`, called at `@main`
+  ([ecosystem ADR-0010](https://github.com/lele4all/lele-playground/blob/main/docs/adr/0010-reusable-workflows-in-organization-repository.md)).
+  It fails on CRITICAL or HIGH misconfigurations. A deliberately insecure lesson example is listed in `.trivyignore`
   with the reason and the lesson that uses it.
 - No image is built or pushed here. Images come from the repositories that own them.
 
 ### Consequences
 
 - Good, because removed APIs and typos fail in CI before a learner meets them.
-- Good, because the same pinned Trivy install as `lele-docker` keeps one way of scanning in the ecosystem.
+- Good, because the misconfiguration scan is shared with `lele-terraform` and maintained in one place.
 - Bad, because pinned tools need manual updates. Dependabot covers actions only.
 - Bad, because the Kind jobs add a few minutes to pull requests that change YAML.
