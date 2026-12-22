@@ -1,0 +1,30 @@
+# The prod environment: more replicas and bigger resources, same page as the base.
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - ../../base
+namePrefix: prod-
+labels:
+  - pairs:
+      environment: prod
+    # Also in the selectors, so dev and prod Services never pick each other's Pods.
+    includeSelectors: true
+    includeTemplates: true
+replicas:
+  - name: shop-web
+    count: 3
+# A JSON patch (RFC 6902): replace the resources of the first container.
+patches:
+  - target:
+      kind: Deployment
+      name: shop-web
+    patch: |-
+      - op: replace
+        path: /spec/template/spec/containers/0/resources
+        value:
+          requests:
+            cpu: 50m
+            memory: 32Mi
+          limits:
+            cpu: 200m
+            memory: 128Mi

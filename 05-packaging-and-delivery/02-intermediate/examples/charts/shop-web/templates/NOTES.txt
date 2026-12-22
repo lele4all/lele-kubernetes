@@ -1,0 +1,5 @@
+{{ .Chart.Name }} is installed as release {{ .Release.Name }} with {{ .Values.replicaCount }} replica(s).
+
+Open the page:
+  kubectl port-forward service/{{ include "shop-web.fullname" . }} 8080:{{ .Values.service.port }}
+  curl http://localhost:8080
