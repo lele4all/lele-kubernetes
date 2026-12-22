@@ -10,6 +10,13 @@ metadata:
   labels:
     app.kubernetes.io/name: traffic
 spec:
+  # Runs on the control-plane node, so draining a worker never touches the checker itself.
+  nodeSelector:
+    node-role.kubernetes.io/control-plane: ""
+  tolerations:
+    - key: node-role.kubernetes.io/control-plane
+      operator: Exists
+      effect: NoSchedule
   securityContext:
     runAsNonRoot: true
     runAsUser: 10001
