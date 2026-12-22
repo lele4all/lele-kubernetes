@@ -1,0 +1,15 @@
+# Headless: gives the StatefulSet Pod a stable DNS name.
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ include "catalog.dbName" . }}
+  labels:
+    {{- include "catalog.dbLabels" . | nindent 4 }}
+spec:
+  clusterIP: None
+  selector:
+    {{- include "catalog.dbSelectorLabels" . | nindent 4 }}
+  ports:
+    - name: postgres
+      port: 5432
+      targetPort: postgres

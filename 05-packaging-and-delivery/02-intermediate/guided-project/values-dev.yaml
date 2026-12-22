@@ -1,0 +1,6 @@
+# The dev environment on your Kind cluster: two catalog Pods behind the shop Gateway.
+# No password here: the chart generates one and keeps it (see the Engineering Decisions).
+catalog:
+  replicaCount: 2
+route:
+  enabled: true

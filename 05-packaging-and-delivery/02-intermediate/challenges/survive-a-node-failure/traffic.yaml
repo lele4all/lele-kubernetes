@@ -1,0 +1,47 @@
+# The challenge's traffic checker: calls the catalog Service twice a second, from inside the cluster,
+# and prints one line per request plus a running count of failures.
+#   kubectl apply -f 05-packaging-and-delivery/02-intermediate/challenges/survive-a-node-failure/traffic.yaml
+#   kubectl logs -f traffic
+# It expects the release name "shop" (Service shop-catalog). Delete it with kubectl delete pod traffic.
+apiVersion: v1
+kind: Pod
+metadata:
+  name: traffic
+  labels:
+    app.kubernetes.io/name: traffic
+spec:
+  securityContext:
+    runAsNonRoot: true
+    runAsUser: 10001
+    runAsGroup: 10001
+    seccompProfile:
+      type: RuntimeDefault
+  containers:
+    - name: wget
+      image: alpine:3.25
+      command:
+        - sh
+        - -c
+        - |
+          ok=0; failed=0
+          while true; do
+            if wget -q -T 2 -O /dev/null http://shop-catalog/products; then
+              ok=$((ok + 1)); result=OK
+            else
+              failed=$((failed + 1)); result=FAIL
+            fi
+            echo "$(date -u +%H:%M:%S) $result ok=$ok failed=$failed"
+            sleep 0.5
+          done
+      resources:
+        requests:
+          cpu: 10m
+          memory: 16Mi
+        limits:
+          cpu: 100m
+          memory: 32Mi
+      securityContext:
+        allowPrivilegeEscalation: false
+        readOnlyRootFilesystem: true
+        capabilities:
+          drop: ["ALL"]

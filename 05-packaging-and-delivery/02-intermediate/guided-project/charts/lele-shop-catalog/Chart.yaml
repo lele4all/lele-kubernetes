@@ -1,0 +1,10 @@
+apiVersion: v2
+name: lele-shop-catalog
+description: The LeLe Shop catalog service and its PostgreSQL database, with a Gateway API route (lele-kubernetes guided project).
+type: application
+version: 0.1.0
+# The catalog service image version, published by lele-docker.
+appVersion: "1.0.0"
+home: https://github.com/lele4all/lele-kubernetes
+sources:
+  - https://github.com/lele4all/lele-docker/tree/main/04-docker-compose/02-intermediate/guided-project

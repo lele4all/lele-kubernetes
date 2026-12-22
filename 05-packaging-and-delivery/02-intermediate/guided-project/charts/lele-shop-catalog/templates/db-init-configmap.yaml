@@ -1,0 +1,10 @@
+# The schema and seed data from lele-docker. PostgreSQL runs it once, on an empty volume.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ include "catalog.dbName" . }}-init
+  labels:
+    {{- include "catalog.dbLabels" . | nindent 4 }}
+data:
+  init.sql: |
+    {{- .Files.Get "files/init.sql" | nindent 4 }}
