@@ -1,7 +1,7 @@
 # lele-kubernetes
 
 <p align="center">
-  <img src="docs/assets/lele-kubernetes-logo.png" alt="lele-kubernetes logo: an open book drawn as a network of nodes above a ship's wheel, with the text lele-kubernetes, Let's Learn Kubernetes!" width="320">
+  <img src="docs/assets/lele-kubernetes-logo.png" alt="LeLe logo: an open book drawn as a network of nodes above a control node connected to three worker nodes, with the text lele, Let's Learn!" width="320">
 </p>
 
 **lele-kubernetes = Let's Learn Kubernetes.**
@@ -90,3 +90,10 @@ AI coding agents should read [AGENTS.md](AGENTS.md).
 
 - Code: [MIT License](LICENSE)
 - Educational content and documentation: [Creative Commons Attribution 4.0 International](LICENSE-DOCS)
+
+## Trademarks
+
+lele-kubernetes is an independent, open-source learning project. It is not affiliated with, sponsored by, or endorsed by The Linux
+Foundation or the Cloud Native Computing Foundation.
+Kubernetes is a registered trademark of The Linux Foundation in the United States and other countries. The name is used here
+only to describe the technology the lessons teach.
