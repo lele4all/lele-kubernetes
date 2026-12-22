@@ -37,8 +37,6 @@ env:
   KIND_SHA256: aee6151561422756b764a4ae28e7f44cda5af5a9eead3cc9985112b1de8d8e0d
   KUBECONFORM_VERSION: "0.8.0"
   KUBECONFORM_SHA256: 9bc2bffbf71f261128533edaf912153948b7ff238f9a531ae6d34466ec287883
-  TRIVY_VERSION: "0.77.0"
-  TRIVY_SHA256: c9504e6ff8184b91e8e7266c84ad8538f76347f1e5488e07cb083855883cd9a6
   # Gateway API CRDs, the version bundled with Envoy Gateway (ADR-0006).
   GATEWAY_API_VERSION: "1.6.1"
   GATEWAY_API_SHA256: 24d931f22abd8e40c973264319ead7cfa09d0fb7716b7ab1ee2ff174cb063a73
@@ -78,30 +76,12 @@ jobs:
         run: echo "No Kubernetes manifests found."
 
   misconfigurations:
-    name: Scan manifests (Trivy)
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - name: Count Kubernetes manifests
-        id: list
-        run: |
-          count=$(git ls-files '*.yaml' '*.yml' | grep -v -c -E '^(\.github/|kind/)' || true)
-          echo "count=${count}" >> "$GITHUB_OUTPUT"
-      - name: Install Trivy
-        if: steps.list.outputs.count != '0'
-        working-directory: ${{ runner.temp }}
-        run: |
-          curl -sSfLO "https://github.com/aquasecurity/trivy/releases/download/v${TRIVY_VERSION}/trivy_${TRIVY_VERSION}_Linux-64bit.tar.gz"
-          echo "${TRIVY_SHA256}  trivy_${TRIVY_VERSION}_Linux-64bit.tar.gz" | sha256sum --check
-          tar -xzf "trivy_${TRIVY_VERSION}_Linux-64bit.tar.gz" trivy
-          sudo mv trivy /usr/local/bin/
-      - name: Fail on CRITICAL or HIGH misconfigurations
-        if: steps.list.outputs.count != '0'
-        # Deliberately insecure lesson examples are listed, with a reason, in .trivyignore.
-        run: trivy config --skip-dirs .github --skip-dirs kind --severity CRITICAL,HIGH --exit-code 1 .
-      - name: No manifests yet
-        if: steps.list.outputs.count == '0'
-        run: echo "No Kubernetes manifests found."
+    name: Scan
+    # Shared, pinned Trivy install from the organization repository (ADR-0010 in lele-playground).
+    # Deliberately insecure lesson examples are listed, with a reason, in .trivyignore.
+    uses: lele4all/.github/.github/workflows/reusable-trivy-config.yml@main
+    with:
+      skip-dirs: ".github kind"
 
   kind-clusters:
     name: Create every Kind cluster
