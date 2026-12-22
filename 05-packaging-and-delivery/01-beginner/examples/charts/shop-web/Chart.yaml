@@ -1,0 +1,8 @@
+apiVersion: v2
+name: shop-web
+description: The LeLe Shop welcome page, served by NGINX (lele-kubernetes 05-packaging-and-delivery, level 01).
+type: application
+# The version of the chart. Change it every time the chart changes.
+version: 0.1.0
+# The version of the application the chart deploys, for information only.
+appVersion: "1.30"

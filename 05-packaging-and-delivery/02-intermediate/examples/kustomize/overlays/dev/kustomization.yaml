@@ -1,0 +1,17 @@
+# The dev environment: the base with a prefix, a label, and its own page.
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - ../../base
+namePrefix: dev-
+labels:
+  - pairs:
+      environment: dev
+    # Also in the selectors, so dev and prod Services never pick each other's Pods.
+    includeSelectors: true
+    includeTemplates: true
+configMapGenerator:
+  - name: shop-web
+    behavior: replace
+    literals:
+      - index.html=<h1>LeLe Shop (dev)</h1>

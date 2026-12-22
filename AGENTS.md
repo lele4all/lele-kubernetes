@@ -37,8 +37,10 @@ The ecosystem-wide rules in [lele-playground/AGENTS.md](https://github.com/lele4
 ```bash
 npx markdownlint-cli2 "**/*.md"
 lychee --config lychee.toml --offline .
-git ls-files '*.yaml' '*.yml' | grep -v -E '^(\.github/|kind/)' | xargs -r kubeconform -strict -summary -kubernetes-version 1.37.0 \
+git ls-files '*.yaml' '*.yml' | grep -v -E '^(\.github/|kind/)|/(charts|kustomize)/|/values[^/]*\.yaml$' | xargs -r kubeconform -strict -summary -kubernetes-version 1.37.0 \
   -schema-location default -schema-location 'https://raw.githubusercontent.com/datreeio/CRDs-catalog/6e41066928e40c53fca051e347546547ec96bb43/{{.Group}}/{{.ResourceKind}}_{{.ResourceAPIVersion}}.json'
+for c in $(git ls-files '*/Chart.yaml' | xargs -n1 dirname); do helm lint --strict "$c" && helm template ci "$c" | kubeconform -strict -summary -kubernetes-version 1.37.0 -; done
+for k in $(git ls-files '*/kustomization.yaml' | xargs -n1 dirname); do kubectl kustomize "$k" | kubeconform -strict -summary -kubernetes-version 1.37.0 -; done
 trivy config --skip-dirs .github --skip-dirs kind --severity CRITICAL,HIGH --exit-code 1 .
 kind create cluster --config kind/single-node.yaml && kind delete cluster --name lele
 ```

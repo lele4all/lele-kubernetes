@@ -1,0 +1,23 @@
+# Default values for shop-web. Override them with --set or with -f <file>.
+
+# Number of NGINX Pods.
+replicaCount: 1
+
+image:
+  repository: nginxinc/nginx-unprivileged
+  tag: "1.30-alpine"
+  pullPolicy: IfNotPresent
+
+# Text shown on the welcome page.
+message: Welcome to the LeLe Shop!
+
+service:
+  port: 80
+
+resources:
+  requests:
+    cpu: 10m
+    memory: 16Mi
+  limits:
+    cpu: 100m
+    memory: 64Mi

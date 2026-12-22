@@ -1,0 +1,10 @@
+# Production overrides for the shop-web chart (lesson 01-3). Only what differs from values.yaml.
+replicaCount: 3
+message: Welcome to the LeLe Shop! Free shipping this week.
+resources:
+  requests:
+    cpu: 50m
+    memory: 32Mi
+  limits:
+    cpu: 200m
+    memory: 128Mi
