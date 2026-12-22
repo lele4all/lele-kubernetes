@@ -1,0 +1,47 @@
+# Run by `helm test <release>`: passes when /health says ok and /products returns the seed data.
+apiVersion: v1
+kind: Pod
+metadata:
+  name: {{ include "catalog.fullname" . }}-test
+  labels:
+    app.kubernetes.io/instance: {{ .Release.Name }}
+    app.kubernetes.io/component: test
+    {{- include "catalog.commonLabels" . | nindent 4 }}
+  annotations:
+    "helm.sh/hook": test
+    "helm.sh/hook-delete-policy": before-hook-creation
+spec:
+  restartPolicy: Never
+  securityContext:
+    runAsNonRoot: true
+    runAsUser: 10001
+    runAsGroup: 10001
+    seccompProfile:
+      type: RuntimeDefault
+  containers:
+    - name: smoke
+      image: "{{ .Values.tests.image.repository }}:{{ .Values.tests.image.tag }}"
+      env:
+        - name: BASE_URL
+          value: "http://{{ include "catalog.fullname" . }}:{{ .Values.catalog.service.port }}"
+      command:
+        - sh
+        - -c
+        - |
+          set -e
+          health="$(wget -qO- "$BASE_URL/health")"
+          echo "GET /health: $health"
+          echo "$health" | grep -q '"status":"ok"'
+          products="$(wget -qO- "$BASE_URL/products")"
+          echo "GET /products: $products"
+          echo "$products" | grep -q 'LeLe mug'
+          echo "catalog OK"
+      resources:
+        requests:
+          cpu: 10m
+          memory: 16Mi
+        limits:
+          cpu: 100m
+          memory: 32Mi
+      securityContext:
+        {{- include "catalog.containerSecurityContext" . | nindent 8 }}

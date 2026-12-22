@@ -1,0 +1,13 @@
+The LeLe Shop catalog {{ .Chart.AppVersion }} is installed as release {{ .Release.Name }}, with {{ .Values.catalog.replicaCount }} catalog Pod(s) and one PostgreSQL Pod.
+
+Check it from inside the cluster:
+  helm test {{ .Release.Name }} --logs
+
+Open it from your computer:
+  kubectl port-forward service/{{ include "catalog.fullname" . }} 8080:{{ .Values.catalog.service.port }}
+  curl http://localhost:8080/products
+{{- if .Values.route.enabled }}
+
+Through the Gateway {{ .Values.route.gateway.name }}, with the Host header {{ .Values.route.hostname }}:
+  curl -H "Host: {{ .Values.route.hostname }}" http://localhost:8888/products   (after a port-forward to the Gateway's proxy on 8888)
+{{- end }}

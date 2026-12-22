@@ -1,0 +1,86 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "lele-shop-catalog values",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["catalog", "database", "route", "tests"],
+  "$defs": {
+    "image": {
+      "type": "object",
+      "required": ["repository", "tag"],
+      "properties": {
+        "repository": { "type": "string", "minLength": 1 },
+        "tag": { "type": "string", "minLength": 1, "not": { "const": "latest" } },
+        "digest": { "type": "string", "pattern": "^sha256:[a-f0-9]{64}$" },
+        "pullPolicy": { "enum": ["Always", "IfNotPresent", "Never"] }
+      }
+    },
+    "resources": {
+      "type": "object",
+      "required": ["requests", "limits"],
+      "properties": {
+        "requests": { "type": "object", "required": ["cpu", "memory"] },
+        "limits": { "type": "object", "required": ["memory"] }
+      }
+    }
+  },
+  "properties": {
+    "catalog": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["replicaCount", "image", "service", "resources"],
+      "properties": {
+        "replicaCount": { "type": "integer", "minimum": 1, "maximum": 10 },
+        "image": { "$ref": "#/$defs/image", "required": ["repository", "tag", "digest"] },
+        "service": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": { "port": { "type": "integer", "minimum": 1, "maximum": 65535 } }
+        },
+        "resources": { "$ref": "#/$defs/resources" }
+      }
+    },
+    "database": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["image", "user", "name", "storage", "resources"],
+      "properties": {
+        "image": { "$ref": "#/$defs/image" },
+        "user": { "type": "string", "pattern": "^[a-z_][a-z0-9_]{0,62}$" },
+        "name": { "type": "string", "pattern": "^[a-z_][a-z0-9_]{0,62}$" },
+        "password": { "type": "string" },
+        "existingSecret": { "type": "string" },
+        "storage": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["size"],
+          "properties": {
+            "size": { "type": "string", "pattern": "^[0-9]+(Mi|Gi)$" },
+            "storageClassName": { "type": "string" }
+          }
+        },
+        "resources": { "$ref": "#/$defs/resources" }
+      }
+    },
+    "route": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "enabled": { "type": "boolean" },
+        "gateway": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "name": { "type": "string", "minLength": 1 },
+            "namespace": { "type": "string" }
+          }
+        },
+        "hostname": { "type": "string", "minLength": 1 }
+      }
+    },
+    "tests": {
+      "type": "object",
+      "properties": { "image": { "$ref": "#/$defs/image" } }
+    }
+  }
+}

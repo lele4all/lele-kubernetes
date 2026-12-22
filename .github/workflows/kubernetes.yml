@@ -1,7 +1,7 @@
 name: kubernetes
 
-# Checks every Kubernetes manifest, Helm chart, Kustomize overlay, and Kind cluster configuration (ADR-0005).
-# The guided project's end-to-end job is added with the guided project.
+# Checks every Kubernetes manifest, Helm chart, Kustomize overlay, and Kind cluster configuration, and installs
+# the guided project end to end on Kind (ADR-0005).
 
 on:
   push:
@@ -179,10 +179,14 @@ jobs:
       - name: Apply every chart and overlay with --dry-run=server
         if: steps.list.outputs.count != '0'
         run: |
+          # Charts that need values (such as a password) keep them in ci/*-values.yaml, the chart-testing convention.
+          ci_values() { ls "$1"/ci/*-values.yaml 2>/dev/null || echo "none"; }
           failed=0
           for chart in $(git ls-files '[0-9][0-9]-*/Chart.yaml' | xargs -r -n1 dirname); do
             echo "::group::${chart}"
-            helm template ci "${chart}" | kubectl apply --dry-run=server -f - || failed=1
+            for values in $(ci_values "${chart}"); do
+              helm template ci "${chart}" $([ "${values}" = none ] || echo "-f ${values}") | kubectl apply --dry-run=server -f - || failed=1
+            done
             echo "::endgroup::"
           done
           for overlay in $(git ls-files '[0-9][0-9]-*/overlays/*/kustomization.yaml' | xargs -r -n1 dirname); do
@@ -224,15 +228,19 @@ jobs:
       - name: Lint every chart, and validate what it renders
         if: steps.list.outputs.count != '0'
         run: |
+          # Charts that need values (such as a password) keep them in ci/*-values.yaml, the chart-testing convention.
+          ci_values() { ls "$1"/ci/*-values.yaml 2>/dev/null || echo "none"; }
           failed=0
           while read -r chart; do
-            echo "::group::${chart}"
-            helm lint --strict "${chart}" || failed=1
-            helm template ci "${chart}" | kubeconform -strict -summary -kubernetes-version "${KUBERNETES_VERSION}" \
-              -schema-location default \
-              -schema-location "https://raw.githubusercontent.com/datreeio/CRDs-catalog/${CRDS_CATALOG_SHA}/{{.Group}}/{{.ResourceKind}}_{{.ResourceAPIVersion}}.json" \
-              || failed=1
-            echo "::endgroup::"
+            for values in $(ci_values "${chart}"); do
+              echo "::group::${chart} ${values}"
+              helm lint --strict "${chart}" $([ "${values}" = none ] || echo "-f ${values}") || failed=1
+              helm template ci "${chart}" $([ "${values}" = none ] || echo "-f ${values}") | kubeconform -strict -summary -kubernetes-version "${KUBERNETES_VERSION}" \
+                -schema-location default \
+                -schema-location "https://raw.githubusercontent.com/datreeio/CRDs-catalog/${CRDS_CATALOG_SHA}/{{.Group}}/{{.ResourceKind}}_{{.ResourceAPIVersion}}.json" \
+                || failed=1
+              echo "::endgroup::"
+            done
           done < charts.txt
           exit "${failed}"
       - name: Build every Kustomize folder, and validate the result
@@ -251,3 +259,40 @@ jobs:
       - name: No charts or overlays yet
         if: steps.list.outputs.count == '0'
         run: echo "No Helm charts or Kustomize folders found."
+
+  guided-project:
+    name: Guided project end to end (Kind, Helm test)
+    runs-on: ubuntu-latest
+    env:
+      CHART: 05-packaging-and-delivery/02-intermediate/guided-project/charts/lele-shop-catalog
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Install Kind, kubectl, and Helm
+        working-directory: ${{ runner.temp }}
+        run: |
+          curl -sSfLo kind "https://github.com/kubernetes-sigs/kind/releases/download/v${KIND_VERSION}/kind-linux-amd64"
+          echo "${KIND_SHA256}  kind" | sha256sum --check
+          curl -sSfLO "https://dl.k8s.io/release/v${KUBECTL_VERSION}/bin/linux/amd64/kubectl"
+          echo "${KUBECTL_SHA256}  kubectl" | sha256sum --check
+          curl -sSfLO "https://get.helm.sh/helm-v${HELM_VERSION}-linux-amd64.tar.gz"
+          echo "${HELM_SHA256}  helm-v${HELM_VERSION}-linux-amd64.tar.gz" | sha256sum --check
+          tar -xzf "helm-v${HELM_VERSION}-linux-amd64.tar.gz" linux-amd64/helm
+          chmod +x kind kubectl
+          sudo mv kind kubectl linux-amd64/helm /usr/local/bin/
+      - name: Create the lesson cluster
+        run: |
+          kind create cluster --config kind/single-node.yaml --wait 120s
+          kubectl wait --for=condition=Ready nodes --all --timeout=120s
+      - name: Install the chart and wait until every Pod is ready
+        run: helm install shop "${CHART}" -f "${CHART}/ci/ci-values.yaml" --wait --timeout 5m
+      - name: Run the Helm test
+        run: helm test shop --logs
+      - name: Show the release on failure
+        if: failure()
+        run: |
+          kubectl get pods,services,pvc -o wide
+          kubectl describe pods -l app.kubernetes.io/instance=shop
+          kubectl logs -l app.kubernetes.io/instance=shop --all-containers --tail=50
+      - name: Delete the cluster
+        if: always()
+        run: kind delete clusters --all

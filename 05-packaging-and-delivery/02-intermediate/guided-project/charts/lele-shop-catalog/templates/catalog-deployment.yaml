@@ -1,0 +1,57 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ include "catalog.fullname" . }}
+  labels:
+    {{- include "catalog.labels" . | nindent 4 }}
+spec:
+  replicas: {{ .Values.catalog.replicaCount }}
+  selector:
+    matchLabels:
+      {{- include "catalog.selectorLabels" . | nindent 6 }}
+  template:
+    metadata:
+      labels:
+        {{- include "catalog.labels" . | nindent 8 }}
+    spec:
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        runAsGroup: 10001
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: catalog
+          # Pulled by digest. The tag is kept for people reading the manifest.
+          image: "{{ .Values.catalog.image.repository }}:{{ .Values.catalog.image.tag }}@{{ .Values.catalog.image.digest }}"
+          imagePullPolicy: {{ .Values.catalog.image.pullPolicy }}
+          env:
+            - name: DB_HOST
+              value: {{ include "catalog.dbName" . }}
+          envFrom:
+            - secretRef:
+                name: {{ include "catalog.dbSecret" . }}
+          ports:
+            - name: http
+              containerPort: 8000
+          # Ready only when the database answers: /health returns 503 otherwise.
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: http
+            periodSeconds: 5
+          # Alive while the process accepts connections. Not /health: a database outage must not restart every Pod.
+          livenessProbe:
+            tcpSocket:
+              port: http
+            periodSeconds: 10
+          resources:
+            {{- toYaml .Values.catalog.resources | nindent 12 }}
+          securityContext:
+            {{- include "catalog.containerSecurityContext" . | nindent 12 }}
+          volumeMounts:
+            - name: tmp
+              mountPath: /tmp
+      volumes:
+        - name: tmp
+          emptyDir: {}

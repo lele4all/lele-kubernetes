@@ -51,7 +51,7 @@ Progress is shown by level, not by maturity labels:
 | `02-workloads` | ✅ | ✅ | ✅ | | | |
 | `03-networking` | ✅ | ✅ | ✅ | | | |
 | `04-configuration-and-storage` | ✅ | ✅ | ✅ | | | |
-| `05-packaging-and-delivery` | ✅ | ✅ | 🚧 | | | |
+| `05-packaging-and-delivery` | ✅ | ✅ | ✅ | | | |
 | `06-cluster-security` | | | | | | |
 
 Legend: ✅ available · 🚧 in progress · blank: not started.

@@ -1,0 +1,6 @@
+.DS_Store
+*.swp
+*.bak
+*.tmp
+# Values used only by CI.
+ci/

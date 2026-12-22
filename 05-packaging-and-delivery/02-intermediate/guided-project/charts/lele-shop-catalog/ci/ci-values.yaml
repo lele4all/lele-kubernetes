@@ -1,0 +1,8 @@
+# CI on a throwaway Kind cluster (the chart-testing convention: ci/*-values.yaml): one catalog Pod, a small volume, no Gateway.
+catalog:
+  replicaCount: 1
+database:
+  storage:
+    size: 256Mi
+route:
+  enabled: false
