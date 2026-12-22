@@ -107,8 +107,8 @@ run "helm install shop $C --wait --timeout 5m > /dev/null; kubectl get pods -l a
 run 'kubectl apply -f 05-packaging-and-delivery/02-intermediate/challenges/survive-a-node-failure/traffic.yaml'
 run 'kubectl wait --for=condition=Ready pod/traffic --timeout=120s; sleep 5; kubectl logs traffic --tail=2'
 DB_NODE=$(kubectl get pod shop-catalog-db-0 -o jsonpath='{.spec.nodeName}')
-TARGET=$(kubectl get pods -l app.kubernetes.io/name=catalog -o jsonpath='{range .items[*]}{.spec.nodeName}{"\n"}{end}' | grep -v "$DB_NODE" | grep -v control-plane | head -1)
-[ -z "$TARGET" ] && TARGET=$(kubectl get nodes -o name | grep worker | sed 's#node/##' | grep -v "$DB_NODE" | head -1)
+TARGET=$(kubectl get pods -l app.kubernetes.io/name=catalog -o jsonpath='{range .items[*]}{.spec.nodeName}{"\n"}{end}' | grep -vx "$DB_NODE" | grep -v control-plane | head -1)
+[ -z "$TARGET" ] && TARGET=$(kubectl get nodes -o name | grep worker | sed 's#node/##' | grep -vx "$DB_NODE" | head -1)
 echo "DB node: $DB_NODE, drained node: $TARGET"
 run "kubectl drain $TARGET --ignore-daemonsets --delete-emptydir-data --timeout=120s"
 run 'sleep 20; kubectl get pods -l app.kubernetes.io/instance=shop -o wide'

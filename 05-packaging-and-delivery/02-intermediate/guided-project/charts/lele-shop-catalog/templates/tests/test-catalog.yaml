@@ -28,10 +28,14 @@ spec:
         - sh
         - -c
         - |
-          set -eo pipefail
-          echo "GET /health";   wget -qO- "$BASE_URL/health"   | tee /dev/stderr | grep -q '"status":"ok"'
-          echo; echo "GET /products"; wget -qO- "$BASE_URL/products" | tee /dev/stderr | grep -q 'LeLe mug'
-          echo; echo "catalog OK"
+          set -e
+          health="$(wget -qO- "$BASE_URL/health")"
+          echo "GET /health: $health"
+          echo "$health" | grep -q '"status":"ok"'
+          products="$(wget -qO- "$BASE_URL/products")"
+          echo "GET /products: $products"
+          echo "$products" | grep -q 'LeLe mug'
+          echo "catalog OK"
       resources:
         requests:
           cpu: 10m
