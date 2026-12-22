@@ -13,11 +13,11 @@ service from `lele-docker` to your Kind cluster.
 | [02 — Intermediate](02-intermediate/README.md) | Use Kustomize overlays, test and lint charts, and choose between Helm and Kustomize | 3–4 h, plus the guided project |
 | [Interview preparation](interview/README.md) | Answer common interview questions about Helm and Kustomize | 1–2 h |
 
-The guided project of level 02, **the LeLe Shop catalog on Kind**, is the next step
-([ADR-0004](../docs/adr/0004-guided-project-deployment.md)). Step by step, the catalog service and PostgreSQL go from
+The guided project of level 02, [**the LeLe Shop catalog on Kind**](02-intermediate/guided-project/README.md)
+([ADR-0004](../docs/adr/0004-guided-project-deployment.md)), takes the catalog service and PostgreSQL step by step from
 plain manifests to a Helm chart with a Gateway route, probes, a StatefulSet, and a Helm test, installed and tested in
-CI on a Kind cluster. Its challenge is to keep the catalog available when a node fails, on the three-node cluster. It
-needs the catalog service image published by `lele-docker`, so it comes in its own pull request.
+CI on a Kind cluster. Its [challenge](02-intermediate/challenges/01-survive-a-node-failure.md) is to keep the catalog
+available when a node fails, on the three-node cluster.
 
 Level `03-advanced` (charts in OCI registries, a first look at GitOps) and `05-real-world-projects` (the full LeLe Shop
 on Kind) are planned after the first milestone.
