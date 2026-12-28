@@ -1,0 +1,32 @@
+# The api-client application may read one ConfigMap, by name, and nothing else (lesson 03-2).
+# Apply it with:  kubectl apply -n team-catalog -f 06-cluster-security/03-advanced/examples/rbac/api-client.yaml
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: shop-settings
+data:
+  CURRENCY: EUR
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: read-shop-settings
+rules:
+  - apiGroups: [""]
+    resources: ["configmaps"]
+    resourceNames: ["shop-settings"]
+    verbs: ["get"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: read-shop-settings
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: read-shop-settings
+subjects:
+  # A ServiceAccount belongs to a namespace, so the subject must name it.
+  - kind: ServiceAccount
+    name: api-client
+    namespace: team-catalog

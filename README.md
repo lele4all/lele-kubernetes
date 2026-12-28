@@ -37,12 +37,12 @@ and skips the levels that do not apply ([ADR-0001](docs/adr/0001-topics-levels-a
 | [`03-networking`](03-networking/README.md) | Services, cluster DNS, the Gateway API, NetworkPolicies |
 | [`04-configuration-and-storage`](04-configuration-and-storage/README.md) | ConfigMaps, Secrets, persistent volumes, StatefulSets, PostgreSQL |
 | [`05-packaging-and-delivery`](05-packaging-and-delivery/README.md) | Helm 4, Kustomize, and the guided project |
-| `06-cluster-security` | RBAC, Pod Security Standards, and policies (advanced and expert levels) |
+| [`06-cluster-security`](06-cluster-security/README.md) | RBAC, Pod Security Standards, and policies (advanced and expert levels) |
 
 Start with [`01-cluster-basics`](01-cluster-basics/README.md), then [`02-workloads`](02-workloads/README.md),
 [`03-networking`](03-networking/README.md), [`04-configuration-and-storage`](04-configuration-and-storage/README.md), and
 [`05-packaging-and-delivery`](05-packaging-and-delivery/README.md).
-`06-cluster-security` starts at level `03` and comes after the first milestone.
+[`06-cluster-security`](06-cluster-security/README.md) starts at level `03`: do it after the other topics.
 Progress is shown by level, not by maturity labels:
 
 | Topic | 00 | 01 | 02 | 03 | 04 | 05 |
@@ -52,7 +52,7 @@ Progress is shown by level, not by maturity labels:
 | `03-networking` | ✅ | ✅ | ✅ | | | |
 | `04-configuration-and-storage` | ✅ | ✅ | ✅ | | | |
 | `05-packaging-and-delivery` | ✅ | ✅ | ✅ | | | |
-| `06-cluster-security` | | | | | | |
+| `06-cluster-security` | | | | 🚧 | | |
 
 Levels: `00` prerequisites · `01` beginner · `02` intermediate · `03` advanced · `04` expert · `05` real-world projects.
 See [what you achieve at each level](https://github.com/lele4all/lele-playground/blob/main/docs/conventions/repository-layout.md#levels-are-applied-per-topic).

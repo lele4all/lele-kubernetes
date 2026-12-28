@@ -20,7 +20,7 @@ What actually protects a Secret:
 
 | Protection | Who sets it up |
 | --- | --- |
-| RBAC: only some users and ServiceAccounts may read Secrets in a namespace | Cluster administrators (`06-cluster-security`) |
+| RBAC: only some users and ServiceAccounts may read Secrets in a namespace | Cluster administrators ([`06-cluster-security`](../../06-cluster-security/03-advanced/02-least-privilege-with-rbac.md)) |
 | Encryption at rest: Secrets are encrypted in etcd | Cluster administrators; managed clusters often do it for you |
 | Secrets live in memory (`tmpfs`) on the node, and only on nodes that run a Pod using them | Kubernetes, automatically |
 | Real values never enter Git: an external secret manager or encrypted files provide them | You (`03-advanced`) |

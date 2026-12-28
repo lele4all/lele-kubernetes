@@ -150,7 +150,8 @@ Events:
 and started the container. When a Pod does not start, the reason is almost always in the events. Level 02 practices that.
 
 Kubernetes also mounted a volume you did not ask for, `kube-api-access-...`: a token the Pod could use to call the
-API server. Topic `06-cluster-security` shows how to turn it off for Pods that do not need it.
+API server. [Who is calling the API?](../../06-cluster-security/03-advanced/01-who-is-calling-the-api.md) shows how to turn it off
+for Pods that do not need it.
 
 ### `logs`
 
