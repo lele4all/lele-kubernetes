@@ -1,0 +1,33 @@
+# What a developer of the catalog team may do in the team's namespace (lessons 03-2 and 03-3).
+# Apply it with:  kubectl apply -n team-catalog -f 06-cluster-security/03-advanced/examples/rbac/developer.yaml
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: developer
+rules:
+  # Look at everything needed to debug the application. Secrets are left out on purpose.
+  - apiGroups: [""]
+    resources: ["pods", "pods/log", "services", "configmaps", "events"]
+    verbs: ["get", "list", "watch"]
+  # Release the application.
+  - apiGroups: ["apps"]
+    resources: ["deployments"]
+    verbs: ["get", "list", "watch", "create", "update", "patch", "delete"]
+  # Follow a rollout.
+  - apiGroups: ["apps"]
+    resources: ["replicasets"]
+    verbs: ["get", "list", "watch"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: developer
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: developer
+subjects:
+  # A group, not a person: people join and leave the group in the identity provider.
+  - apiGroup: rbac.authorization.k8s.io
+    kind: Group
+    name: catalog-developers

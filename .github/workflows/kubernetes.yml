@@ -15,6 +15,7 @@ on:
       - "**/*.txt"
       - ".trivyignore"
       - ".github/workflows/kubernetes.yml"
+      - ".github/scripts/cluster-security.sh"
   pull_request:
     paths:
       - "**/*.yaml"
@@ -25,6 +26,7 @@ on:
       - "**/*.txt"
       - ".trivyignore"
       - ".github/workflows/kubernetes.yml"
+      - ".github/scripts/cluster-security.sh"
   schedule:
     - cron: "0 7 * * 1" # Weekly: Mondays 07:00 UTC, catches new findings and changed images
   workflow_dispatch:
@@ -132,7 +134,8 @@ jobs:
         id: list
         run: |
           # Manifests inside topic folders: examples/ and challenges/. Charts and overlays are rendered below.
-          git ls-files '[0-9][0-9]-*/*.yaml' '[0-9][0-9]-*/*.yml' | grep -v -E '/(charts|kustomize)/|/values[^/]*\.yaml$' > examples.txt || true
+          # 06-cluster-security is applied for real in its own job: its Pods need ServiceAccounts, which a dry run does not store.
+          git ls-files '[0-9][0-9]-*/*.yaml' '[0-9][0-9]-*/*.yml' | grep -v -E '^06-cluster-security/|/(charts|kustomize)/|/values[^/]*\.yaml$' > examples.txt || true
           echo "count=$(wc -l < examples.txt)" >> "$GITHUB_OUTPUT"
           cat examples.txt
       - name: Install Kind and kubectl
@@ -293,6 +296,30 @@ jobs:
           kubectl get pods,services,pvc -o wide
           kubectl describe pods -l app.kubernetes.io/instance=shop
           kubectl logs -l app.kubernetes.io/instance=shop --all-containers --tail=50
+      - name: Delete the cluster
+        if: always()
+        run: kind delete clusters --all
+
+  cluster-security:
+    name: Cluster security, allowed and refused (Kind)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Install Kind and kubectl
+        working-directory: ${{ runner.temp }}
+        run: |
+          curl -sSfLo kind "https://github.com/kubernetes-sigs/kind/releases/download/v${KIND_VERSION}/kind-linux-amd64"
+          echo "${KIND_SHA256}  kind" | sha256sum --check
+          curl -sSfLO "https://dl.k8s.io/release/v${KUBECTL_VERSION}/bin/linux/amd64/kubectl"
+          echo "${KUBECTL_SHA256}  kubectl" | sha256sum --check
+          chmod +x kind kubectl
+          sudo mv kind kubectl /usr/local/bin/
+      - name: Create the lesson cluster
+        run: |
+          kind create cluster --config kind/single-node.yaml --wait 120s
+          kubectl wait --for=condition=Ready nodes --all --timeout=120s
+      - name: Check what the examples allow and refuse
+        run: .github/scripts/cluster-security.sh
       - name: Delete the cluster
         if: always()
         run: kind delete clusters --all

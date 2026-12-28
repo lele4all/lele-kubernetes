@@ -1,0 +1,41 @@
+# A Pod with its own identity, used to call the Kubernetes API from inside the cluster (lessons 03-1 and 03-2).
+# Apply it with:  kubectl apply -n team-catalog -f 06-cluster-security/03-advanced/examples/identity/api-client.yaml
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: api-client
+# Pods that use this account get no token unless they ask for one.
+automountServiceAccountToken: false
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: api-client
+  labels:
+    app: api-client
+spec:
+  serviceAccountName: api-client
+  # This Pod does call the API, so it asks for the token. The Pod's setting wins over the ServiceAccount's.
+  automountServiceAccountToken: true
+  securityContext:
+    runAsNonRoot: true
+    runAsUser: 10001
+    runAsGroup: 10001
+    seccompProfile:
+      type: RuntimeDefault
+  containers:
+    - name: curl
+      image: curlimages/curl:8.24.0
+      command: ["sleep", "infinity"]
+      resources:
+        requests:
+          cpu: 10m
+          memory: 16Mi
+        limits:
+          cpu: 200m
+          memory: 64Mi
+      securityContext:
+        allowPrivilegeEscalation: false
+        readOnlyRootFilesystem: true
+        capabilities:
+          drop: ["ALL"]

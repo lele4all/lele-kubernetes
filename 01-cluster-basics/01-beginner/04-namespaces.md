@@ -28,7 +28,7 @@ so that two teams can both have a Pod called `web`, and so that rules and quotas
 
 Namespaces organize; they do not isolate. Pods in `shop-dev` can still reach Pods in `shop-test` over the network
 until you add NetworkPolicies (`03-networking`), and anyone allowed to use the cluster can use every namespace until
-you add access rules (`06-cluster-security`).
+you add access rules ([`06-cluster-security`](../../06-cluster-security/README.md)).
 
 In the LeLe Shop, you will use one namespace per environment: `shop-dev` and `shop-test`.
 

@@ -45,6 +45,9 @@ trivy config --skip-dirs .github --skip-dirs kind --severity CRITICAL,HIGH --exi
 kind create cluster --config kind/single-node.yaml && kind delete cluster --name lele
 ```
 
+`.github/scripts/cluster-security.sh` checks, on a fresh Kind cluster, what the `06-cluster-security` examples must allow and must refuse.
+Add a case to it with every new example of that topic.
+
 The `docs-quality` and `kubernetes` GitHub Actions workflows run the same checks. The CRDs catalog commit must match
 `CRDS_CATALOG_SHA` in `.github/workflows/kubernetes.yml`.
 
